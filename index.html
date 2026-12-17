@@ -615,7 +615,7 @@ $('#clr').addEventListener('click',()=>{C().ts={};C().u=Date.now();loopL=-1;act=
 $('#spd').addEventListener('click',e=>{const x=e.target.closest('button')?.dataset.x;if(!x)return;S.spd=x;if(P.has())P.rate(+x);save();$$('#spd button').forEach(b=>b.classList.toggle('on',b.dataset.x===x))});
 $('#lout').addEventListener('click',e=>{const p=e.target.closest('p[data-l]');if(!p||String(getSelection()).trim())return;const i=+p.dataset.l;
   if(P.has()&&C().ts[i]!=null){if(loopL>=0)loopL=i;P.seek(C().ts[i]);P.play();act=i;hl()}else say(C().lyr.split('\n')[i])});
-function renderLib(){const c=C();$('#sel').innerHTML=S.lib.map((x,i)=>`<option value="${esc(x.id)}">${esc(x.name||'未命名歌曲 '+(i+1))}</option>`).join('');$('#sel').value=c.id;$('#sn').value=c.name;$('#yu').value=c.url;$('#lyr').value=c.lyr;$('#led').open=!c.lyr.trim()}
+function renderLib(){const c=C();$('#sel').innerHTML=S.lib.map((x,i)=>`<option value="${esc(x.id)}">${esc((x.name||'未命名歌曲 '+(i+1))+((x.lyr||'').trim()?'（'+x.lyr.split('\n').filter(l=>l.trim()).length+' 行）':'（還沒有歌詞）'))}</option>`).join('');$('#sel').value=c.id;$('#sn').value=c.name;$('#yu').value=c.url;$('#lyr').value=c.lyr;$('#led').open=!c.lyr.trim()}
 function switchTo(id){S.cur=id;act=-1;loopL=-1;loopBtn();save();renderLib();renderLyr();if(C().url)loadYT(C().url);else if(src==='yt'){yt?.stopVideo?.();msg('')}}
 $('#sel').addEventListener('change',e=>switchTo(e.target.value));
 $('#snew').addEventListener('click',()=>{const c={id:'s'+Date.now(),name:'',url:'',lyr:'',ts:{},u:Date.now()};S.lib.push(c);switchTo(c.id);$('#sn').focus()});
@@ -763,6 +763,9 @@ function merge(R){
   const del={...(S.del||{})};for(const k in R.del||{})del[k]=Math.max(R.del[k],del[k]||0);S.del=del;
   const m=new Map();for(const x of S.lib)m.set(x.id,x);for(const x of R.lib||[]){const o=m.get(x.id);if(!o||(x.u||0)>(o.u||0))m.set(x.id,x)}
   S.lib=[...m.values()].filter(x=>!(del[x.id]>=(x.u||0)));if(S.lib.some(keep))S.lib=S.lib.filter(x=>keep(x)||x.u);
+  const best={},sc=x=>((x.lyr||'').trim()?4e15:0)+(x.url?2e15:0)+Object.keys(x.ts||{}).length*1e13+(x.u||0);
+  for(const x of S.lib){const n=(x.name||'').trim();if(n&&(!best[n]||sc(x)>sc(best[n])))best[n]=x}
+  S.lib=S.lib.filter(x=>{const n=(x.name||'').trim();if(n&&best[n]!==x){del[x.id]=Date.now();if(S.cur===x.id)S.cur=best[n].id;return false}return true});
   const mx=(A,B,f)=>{for(const k in B||{}){const a=A[k],b=B[k];A[k]=a?f(a,b):b}};
   mx(S.st,R.st,(a,b)=>({c:Math.max(a.c,b.c),w:Math.max(a.w,b.w)}));
   mx(S.log,R.log,(a,b)=>({n:Math.max(a.n,b.n),c:Math.max(a.c,b.c)}));
