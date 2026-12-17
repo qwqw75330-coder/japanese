@@ -195,6 +195,19 @@ ruby rt{font-size:.5em;font-weight:400;color:var(--mute);letter-spacing:0}
 .bub rt,.topts rt{color:#ffd84a}.gq u rt{color:var(--red)}
 .fub{float:right;font-size:14px;min-height:36px;padding:4px 12px;margin-top:6px}.fub.on{background:var(--ind);border-color:var(--ind);color:#fff}
 .mic{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important}
+.dq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0 12px;font-size:14px}
+.dq a{border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--ink);text-decoration:none;background:var(--card)}
+.dq a.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,200%);background:var(--ind);color:#fff;padding:14px 20px;border-radius:14px;font-weight:700;transition:transform .3s;z-index:9;max-width:90vw;text-align:center}#toast.on{transform:translate(-50%,0)}
+.spcard{max-width:760px;border:2px solid var(--ind);box-shadow:none}
+.spjp{font:600 clamp(26px,5vw,36px)/1.7 "Klee One","Zen Kaku Gothic New",serif;margin-top:8px}
+.sprm{color:var(--blue);font-size:17px;letter-spacing:.5px;margin-bottom:4px}
+.sph{font-size:16px;margin:20px 0 8px}
+.spch{display:flex;flex-wrap:wrap;gap:8px}
+.spch button{display:grid;justify-items:center;font:600 22px/1.5 "Klee One","Zen Kaku Gothic New",serif;padding:6px 14px}
+.spch small{font:13px "Zen Kaku Gothic New",sans-serif;color:var(--blue)}
+.spch button.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.spch button.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
 footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .25s ease}@keyframes pop{from{transform:scale(.92);opacity:.4}}}
@@ -210,10 +223,12 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
       <a href="#chart" data-v="chart">五十音表</a>
       <a href="#vocab" data-v="vocab">單字卡</a>
       <a href="#talk" data-v="talk">會話遊戲</a>
+      <a href="#speak" data-v="speak">開口說</a>
       <a href="#grammar" data-v="grammar">文法挑戰</a>
       <a href="#songs" data-v="songs">用歌學</a>
       <a href="#progress" data-v="progress">學習進度</a>
     </nav>
+    <div id="dq" class="dq"></div>
   </div>
 </header>
 
@@ -309,6 +324,28 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
       <div id="gq" class="gq"></div>
       <div id="gopts" class="gopts"></div>
       <div id="gfb" class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-speak" class="band" hidden>
+  <div class="wrap">
+    <h2>開口說：跟著念就說得出口</h2>
+    <p class="muted" style="margin-top:-6px">說不出口很正常。照著 ① 先聽 → ② 一段一段跟著念 → ③ 整句說說看，三步就能開口。不會念的漢字上面有讀音，每段下面有羅馬拼音。</p>
+    <div class="ctl"><div class="seg" id="sp-lv"><button data-x="1">入門</button><button data-x="2">初級</button><button data-x="3">中級</button></div></div>
+    <div class="card spcard">
+      <div class="qtop"><span id="spprog"></span><span id="spsrc" class="muted"></span></div>
+      <div id="spjp" class="spjp"></div>
+      <div id="sprm" class="sprm"></div>
+      <div id="spzh" class="muted"></div>
+      <h3 class="sph">① 先聽整句</h3>
+      <div class="row2"><button data-a="n">正常速度</button><button data-a="slow">慢速</button></div>
+      <h3 class="sph">② 一段一段跟著念（點一段、聽一段、念一段）</h3>
+      <div id="spch" class="spch"></div>
+      <h3 class="sph">③ 換你整句說</h3>
+      <div class="row2"><button data-a="mic" id="spmic" class="mic">按下後說話</button><button data-a="self">我念完了</button></div>
+      <div id="spfb" class="fb" style="margin-top:12px"></div>
+      <div class="row2" style="justify-content:space-between;margin-top:14px"><button data-a="prev">← 上一句</button><button data-a="next">下一句 →</button></div>
     </div>
   </div>
 </section>
@@ -493,7 +530,7 @@ function fu(t,kf=esc){t=t||'';if(S.fu===false||!TK||!KJ.test(t))return kf(t);
   return toks(t).map(x=>{const sf=x.surface_form;if(!KJ.test(sf)||!x.reading||x.reading==='*')return kf(sf);const[p,c,rd,q]=rubyTok(sf,x.reading);return kf(p)+`<ruby>${esc(c)}<rt>${rd}</rt></ruby>`+kf(q)}).join('')}
 const yomi=t=>h2(TK?toks(t).map(x=>x.reading&&x.reading!=='*'?x.reading:x.surface_form).join(''):t).replace(/[\s、。！？!?,.・…「」（）()〜~]/g,'');
 function renderFuBtn(){const b=document.getElementById('fub');if(!b)return;b.classList.toggle('on',S.fu!==false);b.textContent=S.fu===false?'漢字讀音：關':fuErr?'漢字讀音：載入失敗，點一下重試':!TK?'漢字讀音：載入中…':'漢字讀音：開'}
-function refu(){if(S.view==='talk'&&S.tg)renderPlay();else if(S.view==='grammar')renderGrammar();else if(S.view==='songs')renderLyr()}
+function refu(){if(S.view==='talk'&&S.tg)renderPlay();else if(S.view==='grammar')renderGrammar();else if(S.view==='songs')renderLyr();else if(S.view==='speak')renderSpeak()}
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const ch=x=>x.k==='k'?kata(x.h):x.h;
 const key=x=>x.k+':'+x.h;
@@ -518,7 +555,7 @@ function answer(r){
   if(locked||!q)return;locked=true;
   r=r.trim().toLowerCase();
   const ok=r===q.r||(ALT[q.h]||[]).includes(r),kk=key(q),t=S.st[kk]||(S.st[kk]={c:0,w:0}),d=today(),lg=S.log[d]||(S.log[d]={n:0,c:0});
-  ok?t.c++:t.w++;lg.n++;if(ok)lg.c++;save();
+  ok?t.c++:t.w++;lg.n++;if(ok){lg.c++;dqInc('k')}save();
   $$('#opts button').forEach(b=>{if(b.dataset.r===q.r)b.classList.add('good');else if(b.dataset.r===r)b.classList.add('bad')});
   $('#fb').innerHTML=ok?`<b class="g">答對了！${ch(q)} ＝ ${q.r}</b>`:`<b class="b">${ch(q)} 是「${q.r}」</b><button id="nx">下一題 ↵</button>`;
   say(ch(q));renderSide();
@@ -533,7 +570,7 @@ function renderSide(){
   segs();
 }
 function segs(){
-  const m={'#v-lv':S.vl||'all','#g-lv':String(S.gl||1),'#t-lv':S.tl||'e','#s-script':S.script,'#s-mode':S.mode,'#c-script':S.cs,'#p-script':S.ps,'#v-dir':S.dir,'#v-cat':S.cat};
+  const m={'#sp-lv':String(S.spl||1),'#v-lv':S.vl||'all','#g-lv':String(S.gl||1),'#t-lv':S.tl||'e','#s-script':S.script,'#s-mode':S.mode,'#c-script':S.cs,'#p-script':S.ps,'#v-dir':S.dir,'#v-cat':S.cat};
   for(const id in m)$$(id+' button').forEach(b=>b.classList.toggle('on',b.dataset.x===m[id]));
   $$('#s-sets button').forEach(b=>b.classList.toggle('on',S.sets.includes(b.dataset.x)));
 }
@@ -574,13 +611,13 @@ function renderTable(){
   $('#vt').innerHTML=WL().filter(({w})=>!s||w.join(' ').toLowerCase().includes(s)).map(({w,id})=>{const b=S.v[id]?.b||0;w=w.map(esc);return`<tr data-i="${id}"><td style="font-weight:700">${w[1]||w[0]}${(+w[4]||1)>1?` <small class="lvb">${LVN[w[4]]}</small>`:''}</td><td>${w[0]}</td><td>${w[2]}</td><td class="dots" title="${b}/5">${'●'.repeat(b)}<span class="muted">${'○'.repeat(5-b)}</span></td></tr>`}).join('');
 }
 function grade(ok){
-  const i=S.vi,o=S.v[i]||{b:0};o.b=ok?Math.min((S.v[i]?o.b:0)+1,5):0;o.due=Date.now()+IV[o.b];o.t=Date.now();S.v[i]=o;S.vi=null;S.flip=false;save();renderVocab();
+  const i=S.vi,o=S.v[i]||{b:0};o.b=ok?Math.min((S.v[i]?o.b:0)+1,5):0;o.due=Date.now()+IV[o.b];o.t=Date.now();S.v[i]=o;dqInc('v');S.vi=null;S.flip=false;save();renderVocab();
 }
 function renderProgress(){
   const days=Object.values(S.log),n=days.reduce((a,d)=>a+d.n,0),c=days.reduce((a,d)=>a+d.c,0);
   const mast=Object.values(S.v).filter(o=>o.b>=3).length,kn=Object.values(S.st).filter(t=>t.c>=3&&t.c>=t.w*3).length;
   $('#ptitle').textContent=n?`已經熟練 ${kn} 個假名、記住 ${mast} 個單字`:'從第一題開始累積進度';
-  $('#kpi').innerHTML=[[streak()+' 天','連續學習'],[n,'累積答題'],[n?Math.round(c/n*100)+'%':'–','整體答對率'],[mast+' / '+WL().length,'熟記單字']].map(([a,b])=>`<div><b>${a}</b><span class="muted">${b}</span></div>`).join('');
+  $('#kpi').innerHTML=[[streak()+' 天','連續學習'],[dqStreak()+' 天','每日任務連續完成'],[n,'累積答題'],[n?Math.round(c/n*100)+'%':'–','整體答對率'],[mast+' / '+WL().length,'熟記單字']].map(([a,b])=>`<div><b>${a}</b><span class="muted">${b}</span></div>`).join('');
   $('#heat').innerHTML=ALL.map(x=>{const t=S.st[S.ps+':'+x.h],g=S.ps==='k'?kata(x.h):x.h;let bg='var(--line)',fg='';
     if(t){const a=t.c/(t.c+t.w);if(a<.6)bg='color-mix(in srgb,var(--red) 70%,transparent)',fg='#fff';else if(t.c>=3&&a>=.75)bg='var(--blue)',fg='#fff';else bg='color-mix(in srgb,var(--blue) 35%,transparent)'}
     return`<span style="background:${bg};${fg?'color:'+fg:''};${x.h.length>1?'font-size:16px':''}" title="${x.r}${t?` 對${t.c} 錯${t.w}`:''}">${g}</span>`}).join('');
@@ -589,9 +626,9 @@ function renderProgress(){
   segs();
 }
 function show(){
-  let v=location.hash.slice(1);if(!['quiz','chart','vocab','talk','grammar','songs','progress'].includes(v))v='quiz';S.view=v;
-  $$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
-  ({quiz:()=>{renderSide();if(!q)next();else renderQ()},chart:renderChart,vocab:renderVocab,talk:renderTalk,grammar:renderGrammar,songs:()=>{renderSongs();renderLib();renderLyr();if(C().url&&src!=='yt')loadYT(C().url);$$('#spd button').forEach(b=>b.classList.toggle('on',b.dataset.x===S.spd))},progress:renderProgress})[v]();
+  let v=location.hash.slice(1);if(!['quiz','chart','vocab','talk','speak','grammar','songs','progress'].includes(v))v='quiz';S.view=v;
+  $$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));renderDQ();
+  ({quiz:()=>{renderSide();if(!q)next();else renderQ()},chart:renderChart,vocab:renderVocab,talk:renderTalk,speak:renderSpeak,grammar:renderGrammar,songs:()=>{renderSongs();renderLib();renderLyr();if(C().url&&src!=='yt')loadYT(C().url);$$('#spd button').forEach(b=>b.classList.toggle('on',b.dataset.x===S.spd))},progress:renderProgress})[v]();
 }
 
 // events
@@ -897,11 +934,11 @@ function renderPlay(){
   $('#bub').innerHTML=s.nar?`<div class="nar">${s.nar}</div>`:`<span class="who">${sc.who}</span><div class="jp">${txt?fu(s.n):'（只聽不看字，按「再聽一次」）'}</div>${show&&txt?`<div class="zh">${s.z}</div>`:''}<div class="bt"><button data-t="say">再聽一次</button>${SR&&!G.done?`<button data-t="mic" class="mic">${G.lis?'聽你說…':'用說的回答'}</button>`:''}${lv!=='e'&&!(show&&txt)?`<button data-t="rz">看${txt?'中文':'文字'}</button>`:''}</div>`;
   $('#topts').innerHTML=G.ord.map(k=>{const o=s.c[k],st=G.picked?.includes(k)?(o[2]?'good':'bad'):'';return`<button data-o="${k}" class="${st}"${G.done||st?' disabled':''}><span class="j">${fu(o[0])}</span>${lv==='e'||st||G.done?`<span class="z">${o[1]}</span>`:''}</button>`}).join('');
   const last=G.picked?.length?s.c[G.picked[G.picked.length-1]]:null;
-  $('#tfb').innerHTML=(G.heard?`<div class="muted" style="flex-basis:100%">你說的是：「${esc(G.heard)}」</div>`:'')+(!last?`<span class="muted">${s.nar?'你要說什麼？':'你要怎麼回？'}${SR?' 可以點選，也可以按「用說的回答」直接說出來。':''}</span>`:last[2]?`<span class="g">ポコ：${['很自然！','沒錯！','完美！'][G.i%3]}${last[3]?' '+last[3]:''}</span><button data-t="next" class="good2">繼續 →</button>`:`<span class="b">ポコ：${last[3]||'這句不太對喔。'} 再選一次吧。</span>`);
+  $('#tfb').innerHTML=(G.heard?`<div class="muted" style="flex-basis:100%">你說的是：「${esc(G.heard)}」</div>`:'')+(!last?`<span class="muted">${s.nar?'你要說什麼？':'你要怎麼回？'}${SR?' 可以點選，也可以按「用說的回答」直接說出來。':''}</span>`:last[2]?`<span class="g">ポコ：${['很自然！','沒錯！','完美！'][G.i%3]}${last[3]?' '+last[3]:''}</span><button data-t="teach">練習說這句</button><button data-t="next" class="good2">繼續 →</button>`:`<span class="b">ポコ：${last[3]||'這句不太對喔。'} 再選一次吧。</span>`);
 }
 function startScene(id){S.tg={sc:id,i:0,ok:0,miss:false,ord:[],picked:[],done:false,mood:'n'};enterStep();}
 function enterStep(){const G=S.tg,sc=SCN.find(x=>x.id===G.sc),s=sc.steps[G.i];G.picked=[];G.done=false;G.miss=false;G.mood='n';G.rz=false;G.rt=false;G.heard='';G.lis=false;
-  if(s){G.ord=shuf(s.c.map((_,k)=>k));if(s.n)say(s.n)}else{const st=G.ok/sc.steps.length>=.9?3:G.ok/sc.steps.length>=.6?2:1;S.tk=S.tk||{};S.tk[sc.id]=Math.max(S.tk[sc.id]||0,st)}
+  if(s){G.ord=shuf(s.c.map((_,k)=>k));if(s.n)say(s.n)}else{const st=G.ok/sc.steps.length>=.9?3:G.ok/sc.steps.length>=.6?2:1;S.tk=S.tk||{};S.tk[sc.id]=Math.max(S.tk[sc.id]||0,st);dqInc('t')}
   save();renderPlay()}
 $('#scs').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(b)startScene(b.dataset.sc)});
 $('#t-lv').addEventListener('click',e=>{const x=e.target.closest('button')?.dataset.x;if(x){S.tl=x;save();segs()}});
@@ -925,6 +962,7 @@ $('#tplay').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   else if(t==='rz'){if(S.tl==='l'&&!G.rt)G.rt=true;else G.rz=true;renderPlay()}
   else if(t==='again')startScene(G.sc);
   else if(t==='pick'){S.tg=null;save();renderPick()}
+  else if(t==='teach'){const o=s.c[G.picked[G.picked.length-1]];S.spx={jp:o[0],zh:o[1],from:sc.name};spRes=null;save();location.hash='speak'}
 });
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function renderTalk(){S.tg?renderPlay():renderPick()}
@@ -934,7 +972,7 @@ let sy=null,pt=0,busy=false,again=false,lastSync=0,syErr='';
 try{sy=JSON.parse(localStorage.getItem(SY)||'null')}catch(e){}
 const gh=(path,opt={})=>fetch('https://api.github.com'+path,{...opt,headers:{Authorization:'Bearer '+sy.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}}).then(async res=>{if(!res.ok){const e=new Error('http');e.code=res.status;throw e}return res.json()});
 const keep=x=>x.name||x.url||(x.lyr||'').trim();
-const pack=()=>JSON.stringify({ver:1,lib:S.lib.filter(keep),del:S.del||{},st:S.st,log:S.log,v:S.v,cw:S.cw,songs:S.songs,tk:S.tk||{},gr:S.gr||{}});
+const pack=()=>JSON.stringify({ver:1,lib:S.lib.filter(keep),del:S.del||{},st:S.st,log:S.log,v:S.v,cw:S.cw,songs:S.songs,tk:S.tk||{},gr:S.gr||{},dq:S.dq||null,dqh:S.dqh||{}});
 function merge(R){
   if(!R)return;
   const del={...(S.del||{})};for(const k in R.del||{})del[k]=Math.max(R.del[k],del[k]||0);S.del=del;
@@ -949,6 +987,7 @@ function merge(R){
   mx(S.v,R.v,(a,b)=>((b.t||b.due||0)>(a.t||a.due||0)?b:a));
   mx(S.songs,R.songs,(a,b)=>Math.max(a,b));
   S.tk=S.tk||{};mx(S.tk,R.tk,(a,b)=>Math.max(a,b));S.gr=S.gr||{};mx(S.gr,R.gr,(a,b)=>Math.max(a,b));
+  if(R.dq){if(!S.dq||R.dq.d>S.dq.d)S.dq=R.dq;else if(R.dq.d===S.dq.d)for(const k in R.dq)if(k!=='d')S.dq[k]=Math.max(S.dq[k]||0,R.dq[k])}S.dqh={...(R.dqh||{}),...(S.dqh||{})};
   const ids=new Set(S.cw.map(x=>x.id));for(const x of R.cw||[])if(!ids.has(x.id))S.cw.push(x);
 }
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'剛剛':m<60?m+' 分鐘前':new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
@@ -1015,10 +1054,63 @@ $('#g-lv').addEventListener('click',e=>{const x=e.target.closest('button')?.data
 $('#v-grammar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!S.gq)return;const G=S.gq;
   if(b.dataset.k!=null){const k=+b.dataset.k,q=GQ[G.lv][G.ord[G.i]];G.picked.push(k);const d=today(),lg=S.log[d]||(S.log[d]={n:0,c:0});if(G.picked.length===1){lg.n++;if(k===0)lg.c++}
     if(k===0){G.done=true;if(!G.miss)G.ok++;say(q[0].replace('＿',q[1][0]).replace(/（.*）/,''));if(G.i===GQ[G.lv].length-1){}}else G.miss=true;save();renderGrammar();return}
-  if(b.id==='gnx'){G.i++;if(G.i>=G.ord.length){const st=G.ok>=9?3:G.ok>=6?2:1;S.gr=S.gr||{};S.gr[G.lv]=Math.max(S.gr[G.lv]||0,st)}else gOpt();save();renderGrammar()}
+  if(b.id==='gnx'){G.i++;if(G.i>=G.ord.length){const st=G.ok>=9?3:G.ok>=6?2:1;S.gr=S.gr||{};S.gr[G.lv]=Math.max(S.gr[G.lv]||0,st);dqInc('g')}else gOpt();save();renderGrammar()}
   else if(b.dataset.g==='again')gStart(G.lv);else if(b.dataset.g==='up')gStart(G.lv+1);
 });
 addEventListener('keydown',e=>{if(S.view==='grammar'&&e.key==='Enter'&&$('#gnx')){e.preventDefault();$('#gnx').click()}});
+
+const DQT={k:['假名測驗答對 15 題',15,'quiz'],v:['複習 10 張單字卡',10,'vocab'],t:['完成 1 個會話場景',1,'talk'],g:['完成 1 輪文法挑戰',1,'grammar'],s:['開口說 5 句',5,'speak']};
+const dqList=(d=today())=>{const n=Math.floor(Date.parse(d)/864e5);return[n%2?'k':'v',Math.floor(n/2)%2?'g':'t','s']};
+const dqGet=()=>{if(!S.dq||S.dq.d!==today())S.dq={d:today()};return S.dq};
+const dqDone=()=>{const q=dqGet();return dqList().every(k=>(q[k]||0)>=DQT[k][1])};
+function dqStreak(){const h=S.dqh||{};let n=0;const d=new Date();if(!h[today(d)])d.setDate(d.getDate()-1);while(h[today(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function dqInc(k){const q=dqGet(),was=dqDone();q[k]=(q[k]||0)+1;S.dqh=S.dqh||{};if(!was&&dqDone()){S.dqh[today()]=1;toast('今日任務全部完成！ポコ：おつかれさま！明天也要來喔。')}renderDQ()}
+function renderDQ(){const q=dqGet(),L=dqList(),done=L.filter(k=>(q[k]||0)>=DQT[k][1]).length,sk=dqStreak();
+  $('#dq').innerHTML=`<b>今日任務 ${done}/3</b>`+L.map(k=>{const[t,n,v]=DQT[k],c=Math.min(q[k]||0,n);return`<a href="#${v}" class="${c>=n?'ok':''}">${c>=n?'✓ ':''}${t}${n>1&&c<n?`（${c}/${n}）`:''}</a>`}).join('')+(sk?`<span class="muted">任務連續 ${sk} 天</span>`:'')}
+function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.append(e)}e.textContent=t;requestAnimationFrame(()=>e.classList.add('on'));clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),5000)}
+
+const sayR=(t,r)=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=r;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const SPS={};for(const sc of SCN){const lv=sc.lv||1;SPS[lv]=SPS[lv]||[];for(const st of sc.steps)for(const o of st.c)if(o[2]&&!SPS[lv].some(x=>x.jp===o[0]))SPS[lv].push({jp:o[0],zh:o[1],from:sc.name})}
+const RM={'ぁ':'a','ぃ':'i','ぅ':'u','ぇ':'e','ぉ':'o','ゔ':'vu','てぃ':'ti','でぃ':'di','とぅ':'tu','ふぁ':'fa','ふぃ':'fi','ふぇ':'fe','ふぉ':'fo','うぃ':'wi','うぇ':'we','うぉ':'wo','ちぇ':'che','しぇ':'she','じぇ':'je','ゐ':'i','ゑ':'e'};ALL.forEach(x=>RM[x.h]=RM[x.h]||x.r);
+function rom(h){let o='',dbl=false;for(let i=0;i<h.length;i++){const c=h[i];if(c==='っ'){dbl=true;continue}if(c==='ー'){const v=o.match(/[aeiou](?!.*[aeiou])/);o+=v?v[0]:'';continue}
+  let r=h[i+1]&&RM[h.slice(i,i+2)];if(r)i++;else r=RM[c]??c;if(dbl){o+=r.startsWith('ch')?'t':r[0];dbl=false}o+=r}return o}
+function chunks(t){
+  if(!TK)return t.split(/(?<=[、。！？!?])/).map(x=>x.trim()).filter(Boolean).map(x=>({t:x,y:yomi(x),p:''}));
+  const T=toks(t),out=[];let cur=null;const rd=x=>h2(x&&x!=='*'?x:'');
+  const close=()=>{if(!cur)return;if(cur.y)out.push(cur);else if(out.length)out[out.length-1].t+=cur.t;else out.push(cur);cur=null};
+  T.forEach((x,i)=>{const sym=x.pos==='記号',nx=T[i+1];if(!cur)cur={t:'',y:'',p:''};cur.t+=x.surface_form;
+    if(!sym){cur.y+=rd(x.reading)||x.surface_form;cur.p+=x.pos==='助詞'&&x.surface_form==='は'?'わ':x.pos==='助詞'&&x.surface_form==='へ'?'え':(rd(x.reading)||x.surface_form)}
+    const nxGlue=nx&&(nx.pos==='助詞'||nx.pos==='助動詞'||nx.pos==='記号'||nx.pos_detail_1==='接尾'||nx.pos_detail_1==='非自立');
+    if(sym&&!(nx&&nx.pos==='記号'))close();else if((x.pos==='助詞'||x.pos==='助動詞')&&[...cur.y].length>=3&&!nxGlue)close()});
+  close();return out}
+const bgm=x=>{const m=new Map();for(let i=0;i<x.length-1;i++){const k=x.slice(i,i+2);m.set(k,(m.get(k)||0)+1)}return m};
+const dce=(a,b)=>{if(!a||!b)return 0;if(a===b)return 1;const A=bgm(a),B=bgm(b);let n=0;for(const[k,v]of A)n+=Math.min(v,B.get(k)||0);return 2*n/Math.max(1,a.length+b.length-2)};
+const cover=(a,b)=>{if(!a)return 1;if(b.includes(a))return 1;if(a.length<2)return 0;const A=bgm(a),B=bgm(b);let n=0,t=0;for(const[k,v]of A){t+=v;n+=Math.min(v,B.get(k)||0)}return n/t};
+let spRes=null,spLis=false;
+function spCur(){if(S.spx)return S.spx;const lv=S.spl||1,L=SPS[lv];S.spi=S.spi||{};const i=(((S.spi[lv]||0)%L.length)+L.length)%L.length;return{...L[i],i,n:L.length}}
+function renderSpeak(){const c=spCur(),ch=chunks(c.jp);
+  $('#spprog').textContent=S.spx?'從會話遊戲帶過來的句子':`${LVN[S.spl||1]}・第 ${c.i+1} / ${c.n} 句`;
+  $('#spsrc').textContent=c.from?'出自：'+c.from:'';
+  $('#spjp').innerHTML=fu(c.jp);$('#spzh').textContent=c.zh||'';
+  $('#sprm').textContent=TK?ch.map(x=>rom(x.p)).join(' '):'';
+  $('#spch').innerHTML=ch.map((x,k)=>`<button data-c="${k}" class="${spRes?.ok?(spRes.ok[k]?'good':'bad'):''}">${fu(x.t)}${TK?`<small>${rom(x.p)}</small>`:''}</button>`).join('');
+  $('#spmic').hidden=!SR;$('#spmic').textContent=spLis?'聽你說…（說完會自動停）':'按下後說話';
+  const d=dqGet().s||0;
+  $('#spfb').innerHTML=spRes?spRes.html:`<span class="muted">${SR?'':'這個瀏覽器沒辦法聽你說話，自己大聲念一遍後按「我念完了」。'}今天已經開口說了 ${d} 句。</span>`;segs()}
+$('#sp-lv').addEventListener('click',e=>{const x=e.target.closest('button')?.dataset.x;if(x){S.spl=+x;S.spx=null;spRes=null;save();renderSpeak()}});
+$('#v-speak').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#sp-lv'))return;const c=spCur(),ch=chunks(c.jp),a=b.dataset.a;
+  if(b.dataset.c!=null){sayR(ch[+b.dataset.c].t,.7);return}
+  if(a==='n')sayR(c.jp,.9);else if(a==='slow')sayR(c.jp,.55);
+  else if(a==='next'||a==='prev'){if(S.spx){S.spx=null}else{const lv=S.spl||1;S.spi=S.spi||{};S.spi[lv]=(S.spi[lv]||0)+(a==='next'?1:-1)}spRes=null;save();renderSpeak()}
+  else if(a==='self'){dqInc('s');spRes={ok:null,html:'<b class="g">很好！敢開口念出來就是最重要的一步。</b> 多念幾次，再按「下一句」。'};save();renderSpeak()}
+  else if(a==='mic'){if(spLis||!SR)return;speechSynthesis.cancel();const rc=new SR();rc.lang='ja-JP';rc.interimResults=false;rc.maxAlternatives=3;spLis=true;spRes=null;renderSpeak();
+    rc.onresult=ev=>{spLis=false;const full=yomi(c.jp);let best=null;for(const x of ev.results[0]){const y=yomi(x.transcript),sc=dce(full,y);if(!best||sc>best.sc)best={al:x.transcript,sc,ok:ch.map(k=>cover(k.y,y)>=.6)}}
+      dqInc('s');const pt=Math.round(best.sc*100);
+      spRes={ok:best.ok,html:`<div class="muted" style="flex-basis:100%">聽到你說：「${esc(best.al)}」</div>`+(pt>=80?`<b class="g">${pt} 分，說得很好！</b> 可以按「下一句」了。`:pt>=50?`<b class="g">${pt} 分，很接近了！</b> 紅色的那幾段再點來聽，跟著念一次。`:`<b class="b">${pt} 分。</b> 沒關係，先按「慢速」聽，再一段一段跟著念，然後再試一次。`)};save();renderSpeak()};
+    rc.onerror=ev=>{spLis=false;spRes={ok:null,html:`<b class="b">${ev.error==='not-allowed'||ev.error==='service-not-allowed'?'瀏覽器沒有允許使用麥克風，請在網址列旁的設定允許麥克風，或念完後按「我念完了」。':'沒有聽到聲音，再按一次試試，或念完後按「我念完了」。'}</b>`};renderSpeak()};
+    rc.onend=()=>{if(spLis){spLis=false;renderSpeak()}};
+    try{rc.start()}catch(e){spLis=false;renderSpeak()}}
+});
 $('#fub').addEventListener('click',()=>{if(fuErr){loadTK();return}S.fu=S.fu===false;save();renderFuBtn();if(S.fu!==false)loadTK();refu()});
 addEventListener('hashchange',show);
 
