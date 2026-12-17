@@ -343,15 +343,16 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
       </div>
       <form id="sy-form">
         <p class="muted" style="margin:0 0 10px">歌曲、歌詞、時間標記、學習紀錄和單字卡進度，會存進你 GitHub 帳號裡一個不公開的 Gist。電腦和手機各設定一次就好。</p>
+        <p style="margin:0 0 10px">App 需要一把「金鑰」，才能把資料存進你的 GitHub。這把金鑰只能存取同步資料，不能登入你的帳號，也不能改你其他的東西。</p>
         <ol class="steps">
-          <li>用電腦打開 github.com，點右上角頭像 → <b>Settings</b>。</li>
-          <li>左側最下面點 <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>。</li>
-          <li>Token name 填「日文學習同步」，Expiration 選最長的期限。</li>
-          <li>在 Permissions 的 <b>Account permissions</b> 裡，把 <b>Gists</b> 設成 <b>Read and write</b>，其他都不用動。</li>
-          <li>按 <b>Generate token</b>，複製那串 <code>github_pat_</code> 開頭的文字，貼到下面。</li>
-          <li>手機打開這一頁也貼上同一串金鑰。可以用 LINE 傳給自己，貼完記得把那則訊息刪掉。</li>
+          <li>按下面的「打開 GitHub 產生金鑰」，需要的話先登入 GitHub。名稱和權限都已經幫你設定好了。</li>
+          <li>在 Expiration（有效期限）選 <b>No expiration</b>（不過期），這樣就不用每個月重新設定。</li>
+          <li>拉到最下面按綠色的 <b>Generate token</b>。</li>
+          <li>複製出現的那串 <code>ghp_</code> 開頭的文字（只會顯示一次），貼到下面，按「連線並開始同步」。</li>
+          <li>手機打開這一頁，貼上同一串金鑰。可以用 LINE 傳給自己，貼完記得把那則訊息刪掉。</li>
         </ol>
-        <label class="fl">GitHub 存取金鑰<input id="sy-tok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_ 開頭的一串文字"></label>
+        <p><a class="fbtn" style="text-decoration:none" href="https://github.com/settings/tokens/new?scopes=gist&amp;description=%E6%97%A5%E6%96%87%E5%AD%B8%E7%BF%92%E5%90%8C%E6%AD%A5" target="_blank" rel="noopener">打開 GitHub 產生金鑰</a></p>
+        <label class="fl">GitHub 存取金鑰<input id="sy-tok" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_ 開頭的一串文字"></label>
         <div class="row2" style="margin-top:10px"><button class="good2">連線並開始同步</button><span id="sy-msg" class="muted" style="align-self:center"></span></div>
       </form>
     </div>
@@ -797,7 +798,7 @@ async function connect(tok){
     if(!id){const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'日文學習 App 同步資料（請勿刪除）',public:false,files:{[SF]:{content:pack()}}})});id=g.id}
     sy.gist=id;localStorage.setItem(SY,JSON.stringify(sy));$('#sy-tok').value='';$('#sy-msg').textContent='';
     await sync();
-  }catch(e){sy=null;$('#sy-msg').textContent=e.code===401?'金鑰不正確，請確認有完整複製。':e.code===403||e.code===404?'這個金鑰沒有 Gist 的 Read and write 權限，請照第 4 步設定。':errText(e)}
+  }catch(e){sy=null;$('#sy-msg').textContent=e.code===401?'金鑰不正確，請確認有完整複製。':e.code===403||e.code===404?'這個金鑰沒有 Gist 權限，請用上面的按鈕重新產生一把。':errText(e)}
   renderSync();
 }
 $('#sy-form').addEventListener('submit',e=>{e.preventDefault();const t=$('#sy-tok').value.trim();if(!t){$('#sy-msg').textContent='請先貼上金鑰。';return}connect(t)});
