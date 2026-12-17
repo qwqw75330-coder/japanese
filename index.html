@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>日文學習</title>
-<meta name="claude:search" content="日文學習 App：平假名與片假名測驗、五十音表、N5 單字卡、用歌學日文（藤井風、米津玄師、YOASOBI、宇多田光的分級歌單，搭配 YouTube 播放器逐句練唱）、旅遊會話與日常口語與學習進度。可選擇題或打字作答，點擊假名可聽發音，單字卡用間隔重複安排複習。靛藍與朱紅配色，像日文課本與練習卡。Japanese learning app, kana quiz, flashcards, hiragana katakana chart.">
+<meta name="claude:search" content="日文學習 App：平假名與片假名測驗、五十音表、N5 單字卡、用歌學日文（藤井風、米津玄師、YOASOBI、宇多田光的分級歌單，搭配 YouTube 播放器逐句練唱）、旅遊會話與日常口語，以及在便利商店、拉麵店、車站、飯店跟角色對話的會話遊戲與學習進度。可選擇題或打字作答，點擊假名可聽發音，單字卡用間隔重複安排複習。靛藍與朱紅配色，像日文課本與練習卡。Japanese learning app, kana quiz, flashcards, hiragana katakana chart.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -20,7 +20,7 @@ header{background:var(--ind);color:#fff;padding-block:14px 0}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
 h1{font-size:clamp(26px,4vw,36px);line-height:1.05;margin:0 auto 0 0;font-weight:700;display:flex;align-items:center;gap:12px}
 h1 i{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--red);font:600 22px "Klee One",serif;font-style:normal;color:#fff}
-nav{display:flex;gap:4px;overflow-x:auto}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 nav a{flex:none;color:#cfd9ee;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:700}
 nav a.on{background:var(--bg);color:var(--ink)}
 nav a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -146,6 +146,27 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 .lout{position:relative}
 .sa{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .fc .big.long{font-size:clamp(28px,5.5vw,46px)}
+.scs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px}
+.sc{border:1.5px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card);display:grid;cursor:pointer;text-align:start;padding:0;color:var(--ink)}
+.sc:hover{border-color:var(--red)}.sc svg{display:block;width:100%;height:auto}
+.sc div{padding:12px 16px}.sc b{font-size:20px;display:block}.sc .stars{color:var(--red);letter-spacing:2px}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.tst{max-width:720px;margin:0 auto;border-radius:20px;overflow:hidden;line-height:0}.tst svg{width:100%;height:auto}
+.bub{max-width:720px;margin:-26px auto 16px;position:relative;background:var(--card);border:2px solid var(--ind);border-radius:18px;padding:16px 18px}
+.bub .who{display:inline-block;background:var(--ind);color:#fff;border-radius:8px;padding:0 10px;font-size:14px;margin-bottom:6px}
+.bub .jp{font:600 clamp(22px,4vw,28px)/1.4 "Klee One","Zen Kaku Gothic New",serif}
+.bub .zh{color:var(--mute);font-size:16px}
+.bub .nar{font-size:18px}
+.bub .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bub .bt button{min-height:40px;font-size:14px;padding:4px 12px}
+.topts{max-width:720px;margin:0 auto;display:grid;gap:10px}
+.topts button{text-align:start;padding:10px 16px;min-height:60px}
+.topts button .j{font:600 21px/1.4 "Klee One","Zen Kaku Gothic New",serif;display:block}
+.topts button .z{font-size:14px;color:var(--mute)}
+.topts button.good{background:var(--ok);border-color:var(--ok);color:#fff}.topts button.good .z{color:#e6fff1}
+.topts button.bad{border-color:var(--red);color:var(--red);opacity:.75}
+.tfb{max-width:720px;margin:14px auto 0;font-size:17px;display:grid;gap:10px}
+.tfb .g{color:var(--ok);font-weight:700}.tfb .b{color:var(--red);font-weight:700}
+.fin{text-align:center;max-width:720px;margin:0 auto}.fin .stars{font-size:44px;color:var(--red);letter-spacing:6px}
 footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .25s ease}@keyframes pop{from{transform:scale(.92);opacity:.4}}}
@@ -159,6 +180,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
       <a href="#quiz" data-v="quiz">假名測驗</a>
       <a href="#chart" data-v="chart">五十音表</a>
       <a href="#vocab" data-v="vocab">單字卡</a>
+      <a href="#talk" data-v="talk">會話遊戲</a>
       <a href="#songs" data-v="songs">用歌學</a>
       <a href="#progress" data-v="progress">學習進度</a>
     </nav>
@@ -225,6 +247,24 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
         <input type="search" id="vs" placeholder="搜尋單字、讀音或中文">
         <div class="tw"><table><thead><tr><th>日文</th><th>讀音</th><th>中文</th><th>熟練</th></tr></thead><tbody id="vt"></tbody></table></div>
       </div>
+    </div>
+  </div>
+</section>
+
+<section id="v-talk" class="band" hidden>
+  <div class="wrap">
+    <div id="tpick">
+      <h2 id="ttitle">會話遊戲：到日本走一趟</h2>
+      <p class="muted" style="margin:-8px 0 18px">選一個場景，聽角色說話，選出你要回的話。答錯沒關係，角色會告訴你為什麼。每答一題也會算進今天的學習紀錄。</p>
+      <div class="ctl"><b>難度</b><div class="seg" id="t-lv"><button data-x="e">簡單：中文全顯示</button><button data-x="n">普通：點了才看中文</button><button data-x="l">聽力：只聽不看字</button></div></div>
+      <div class="scs" id="scs"></div>
+    </div>
+    <div id="tplay" hidden>
+      <div class="trow"><button id="tback">← 換場景</button><span id="tprog" class="muted"></span></div>
+      <div class="tst"><svg id="tsvg" viewBox="0 0 400 240" role="img"></svg></div>
+      <div class="bub" id="bub"></div>
+      <div class="topts" id="topts"></div>
+      <div class="tfb" id="tfb"></div>
     </div>
   </div>
 </section>
@@ -397,7 +437,7 @@ function renderSide(){
   segs();
 }
 function segs(){
-  const m={'#s-script':S.script,'#s-mode':S.mode,'#c-script':S.cs,'#p-script':S.ps,'#v-dir':S.dir,'#v-cat':S.cat};
+  const m={'#t-lv':S.tl||'e','#s-script':S.script,'#s-mode':S.mode,'#c-script':S.cs,'#p-script':S.ps,'#v-dir':S.dir,'#v-cat':S.cat};
   for(const id in m)$$(id+' button').forEach(b=>b.classList.toggle('on',b.dataset.x===m[id]));
   $$('#s-sets button').forEach(b=>b.classList.toggle('on',S.sets.includes(b.dataset.x)));
 }
@@ -451,9 +491,9 @@ function renderProgress(){
   segs();
 }
 function show(){
-  let v=location.hash.slice(1);if(!['quiz','chart','vocab','songs','progress'].includes(v))v='quiz';S.view=v;
+  let v=location.hash.slice(1);if(!['quiz','chart','vocab','talk','songs','progress'].includes(v))v='quiz';S.view=v;
   $$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
-  ({quiz:()=>{renderSide();if(!q)next();else renderQ()},chart:renderChart,vocab:renderVocab,songs:()=>{renderSongs();renderLib();renderLyr();if(C().url&&src!=='yt')loadYT(C().url);$$('#spd button').forEach(b=>b.classList.toggle('on',b.dataset.x===S.spd))},progress:renderProgress})[v]();
+  ({quiz:()=>{renderSide();if(!q)next();else renderQ()},chart:renderChart,vocab:renderVocab,talk:renderTalk,songs:()=>{renderSongs();renderLib();renderLyr();if(C().url&&src!=='yt')loadYT(C().url);$$('#spd button').forEach(b=>b.classList.toggle('on',b.dataset.x===S.spd))},progress:renderProgress})[v]();
 }
 
 // events
@@ -557,6 +597,112 @@ $('#wf').addEventListener('submit',e=>{e.preventDefault();const a=$('#wa').value
   S.cw.push({id:'c'+Date.now(),w:[b||a,b&&b!==a?a:'',c,'m']});S.f={};save();for(const id of['wa','wb','wc'])$('#'+id).value='';
   $('#wmsg').textContent=`已加入「${a}」，到「單字卡」的「我的單字」就能複習。`});
 $('#gojp').addEventListener('click',()=>{S.cat='j';S.vi=null;S.flip=false;save();location.hash='vocab'});
+
+const SCN=[
+{id:'konbini',name:'便利商店',who:'店員',bg:'konbini',p:{shirt:'#2f6fd6',hair:'#2b2118',apron:'#2f9e5b'},steps:[
+ {n:'いらっしゃいませー。',z:'歡迎光臨～',c:[['これ、お願いします。','（把商品放上櫃台）麻煩結這個',1,'把東西放上櫃台說這句就好。'],['いただきます。','我開動了',0,'「いただきます」是吃飯前說的喔。'],['おやすみなさい。','晚安',0,'這是睡前說的。']]},
+ {n:'お弁当、温めますか？',z:'便當要加熱嗎？',c:[['はい、お願いします。','好，麻煩你',1,''],['大丈夫です。','不用了',1,'「大丈夫です」在這裡是「不用了」，也是對的！'],['いくらですか？','多少錢？',0,'店員在問要不要加熱，回答「はい、お願いします」或「大丈夫です」。']]},
+ {n:'袋はご利用ですか？',z:'需要袋子嗎？',c:[['袋はいらないです。','不用袋子',1,''],['はい、お願いします。','好，麻煩了',1,'日本的塑膠袋要另外付幾日圓，想要就這樣說。'],['トイレはどこですか？','廁所在哪裡？',0,'店員在問你要不要袋子喔。']]},
+ {n:'ポイントカードはお持ちですか？',z:'有集點卡嗎？',c:[['ないです。','沒有',1,''],['大丈夫です。','不用了',1,'說「大丈夫です」店員也懂，很常見。'],['二人です。','兩位',0,'這是進餐廳時告訴店員人數用的。']]},
+ {n:'お会計、780円です。',z:'一共 780 日圓。',c:[['カードでお願いします。','我刷卡',1,''],['はい。','（拿出現金）好',1,'直接把錢放在收銀台的小托盤上就好。'],['おすすめは何ですか？','推薦什麼？',0,'結帳時不會這樣問喔。']]},
+ {n:'ありがとうございましたー。',z:'謝謝光臨～',c:[['どうも。','謝啦（簡短道謝）',1,'日本人離開店時常小聲說「どうも」或點個頭。'],['ありがとうございます。','謝謝',1,''],['さようなら。','再見',0,'店裡不太說「さようなら」，它比較像要很久不見的再見。']]}
+]},
+{id:'ramen',name:'拉麵店',who:'店員',bg:'ramen',p:{shirt:'#1b1b1b',hair:'#2b2118',band:'#ffffff'},steps:[
+ {n:'いらっしゃいませ！何名様ですか？',z:'歡迎光臨！請問幾位？',c:[['二人です。','兩位',1,'也可以比出手指再說「二人です」。'],['これください。','我要這個',0,'先告訴店員有幾個人。'],['ごちそうさまでした。','吃飽了，謝謝招待',0,'這是吃完才說的。']]},
+ {n:'こちらのお席へどうぞ。',z:'這邊請坐。',c:[['ありがとうございます。','謝謝',1,''],['英語のメニューありますか？','有英文菜單嗎？',1,'需要的話直接問，很自然。'],['温めますか？','要加熱嗎？',0,'這是便利商店店員會問你的話。']]},
+ {n:'ご注文はお決まりですか？',z:'決定好要點什麼了嗎？',c:[['おすすめは何ですか？','推薦什麼？',1,''],['もう少し待ってください。','請再等一下',1,'還沒決定就這樣說。'],['袋はいらないです。','不用袋子',0,'在餐廳裡用不到這句喔。']]},
+ {n:'醤油ラーメンが人気ですよ。',z:'醬油拉麵很受歡迎喔。',c:[['じゃあ、それにします。','那我就點那個',1,'「〜にします」就是「我決定要〜」。'],['なるほど。じゃあ、これで。','原來如此，那就這個',1,''],['うそ！','不會吧！',0,'對店員說「うそ！」會很奇怪喔。']]},
+ {n:'お飲み物はいかがですか？',z:'要喝點什麼嗎？',c:[['お水で大丈夫です。','喝水就好',1,'日本餐廳的水和茶通常是免費的。'],['ビールください。','請給我啤酒',1,''],['いらっしゃいませ。','歡迎光臨',0,'這是店員說的話。']]},
+ {n:'お待たせしました！醤油ラーメンです。',z:'讓您久等了！醬油拉麵。',c:[['いただきます！','我開動了！',1,'開動前說「いただきます」，很道地。'],['ごちそうさまでした。','吃飽了',0,'還沒吃喔！'],['もう一度お願いします。','請再說一次',0,'拉麵都送到了，直接開動吧。']]},
+ {nar:'吃飽了！你舉手叫店員，想要結帳。',c:[['すみません、お会計お願いします。','不好意思，麻煩結帳',1,'先用「すみません」叫人，再說「お会計お願いします」。'],['めっちゃうまい！','超好吃！',0,'店員會很開心，但不知道你要結帳喔。'],['いただきます。','我開動了',0,'已經吃完了喔。']]},
+ {n:'ありがとうございました！',z:'謝謝光臨！',c:[['ごちそうさまでした！','謝謝招待！',1,'離開時對店員說這句，非常道地。'],['どうも！','謝啦！',1,''],['いらっしゃいませ。','歡迎光臨',0,'這是店員說的話。']]}
+]},
+{id:'station',name:'車站問路',who:'站務員',bg:'station',p:{shirt:'#1d3767',hair:'#3a2a1d',hat:1},steps:[
+ {nar:'你想去淺草，但找不到要搭哪一線，看到一位站務員。',c:[['すみません。','不好意思',1,'先用「すみません」叫住對方。'],['マジで？','真的假的？',0,'這是朋友之間的口語，對陌生人不適合。'],['いらっしゃいませ。','歡迎光臨',0,'這是店員說的話。']]},
+ {n:'はい、どうしましたか？',z:'是，怎麼了嗎？',c:[['浅草に行きたいんですが…','我想去淺草…',1,'「〜に行きたいんですが」是問路最好用的句型。'],['浅草です！','淺草！',1,'對方聽得懂，不過加上「行きたいんですが」更自然。'],['これください。','我要這個',0,'這是買東西用的。']]},
+ {n:'浅草ですね。銀座線に乗ってください。',z:'淺草對吧。請搭銀座線。',c:[['銀座線ですね。','銀座線對吧（確認）',1,'重複一次關鍵字確認，是很好的習慣。'],['もう一度お願いします。','請再說一次',1,'聽不懂就請對方再說一次，完全沒問題。'],['ちょっと…','有點…',0,'這是委婉拒絕的意思。']]},
+ {n:'あそこのオレンジの看板です。終点ですよ。',z:'就是那邊橘色的指標，淺草是終點站喔。',c:[['なるほど、ありがとうございます！','原來如此，謝謝！',1,''],['うそ！','不會吧！',0,'「うそ！」對陌生人有點失禮。'],['お会計お願いします。','麻煩結帳',0,'這是在店裡結帳用的。']]},
+ {n:'いえいえ、気をつけて。',z:'不客氣，路上小心。',c:[['どうも！','謝啦！',1,''],['ありがとうございます。','謝謝',1,''],['いただきます。','我開動了',0,'這是吃飯前說的。']]}
+]},
+{id:'hotel',name:'飯店入住',who:'櫃台人員',bg:'hotel',p:{shirt:'#7a1f2b',hair:'#1f1712',tie:1},steps:[
+ {n:'いらっしゃいませ。チェックインですか？',z:'歡迎光臨，要辦入住嗎？',c:[['はい、お願いします。','是的，麻煩了',1,''],['お持ち帰りです。','外帶',0,'這是速食店用的喔。'],['二人です。','兩位',0,'櫃台在問你是不是要入住。']]},
+ {n:'お名前をお願いします。',z:'請告訴我您的名字。',c:[['王です。予約しています。','我姓王，有預約',1,'說自己的姓加「です」，再補一句「予約しています」。'],['よろしく！','請多指教！',0,'先告訴對方名字喔。'],['大丈夫です。','不用了',0,'櫃台在問你的名字。']]},
+ {n:'パスポートを見せていただけますか？',z:'可以給我看一下護照嗎？',c:[['はい、どうぞ。','好，請',1,'把東西遞給對方時說「どうぞ」。'],['ないです。','沒有',0,'外國旅客入住一定要給護照喔。'],['マジで？','真的假的？',0,'這句對櫃台人員不太禮貌。']]},
+ {n:'朝食は七時からです。',z:'早餐七點開始。',c:[['わかりました。','知道了',1,''],['何時までですか？','到幾點呢？',1,'想知道結束時間就這樣問。'],['やばい。','糟了',0,'聽起來像你很驚訝出事了。']]},
+ {n:'こちらがお部屋の鍵です。ごゆっくりどうぞ。',z:'這是房間鑰匙，請好好休息。',c:[['ありがとうございます。','謝謝',1,''],['どうも。','謝謝',1,''],['さようなら。','再見',0,'接下來還會住好幾天，不用說這句。']]}
+]}
+];
+const SK='#f2c9a5';
+const BG={
+ konbini:['<rect width="400" height="240" fill="#f3f6f5"/><rect width="400" height="16" fill="#2f9e5b"/><rect y="16" width="400" height="7" fill="#2f6fd6"/>'+[60,100,140].map(y=>`<rect x="12" y="${y}" width="120" height="5" fill="#b8c0c8"/>`+[0,1,2,3,4].map(k=>`<rect x="${16+k*23}" y="${y-22}" width="18" height="22" rx="2" fill="${['#ff6f59','#ffd84a','#2f9e5b','#7ea6ff','#f39700'][(k+y)%5]}"/>`).join('')).join('')+'<rect x="290" y="40" width="96" height="100" fill="#dfe8ef"/><rect x="290" y="40" width="96" height="100" fill="none" stroke="#b8c0c8" stroke-width="4"/>',
+          '<rect y="172" width="400" height="68" fill="#d9dee3"/><rect y="172" width="400" height="7" fill="#b8c0c8"/><rect x="286" y="146" width="62" height="28" rx="4" fill="#3b4048"/><rect x="292" y="151" width="30" height="12" fill="#7ee0b0"/><rect x="60" y="160" width="44" height="14" rx="3" fill="#ffd84a"/><rect x="60" y="160" width="44" height="5" fill="#ff6f59"/>'],
+ ramen:['<rect width="400" height="240" fill="#e8d6bd"/><rect width="400" height="58" fill="#c8302a"/>'+[70,150,230,310].map(x=>`<rect x="${x}" y="40" width="3" height="18" fill="#e8d6bd"/>`).join('')+'<text x="200" y="40" text-anchor="middle" font-size="28" font-weight="700" fill="#fff" font-family="Klee One,serif">らーめん</text><rect x="20" y="80" width="70" height="90" fill="#f7efe3" stroke="#8a5a32" stroke-width="3"/><text x="55" y="110" text-anchor="middle" font-size="14" fill="#8a5a32">醤油</text><text x="55" y="132" text-anchor="middle" font-size="14" fill="#8a5a32">味噌</text><text x="55" y="154" text-anchor="middle" font-size="14" fill="#8a5a32">塩</text>',
+        '<rect y="172" width="400" height="68" fill="#a8703f"/><rect y="172" width="400" height="8" fill="#8a5a32"/><path d="M290 162 h60 q0 22 -30 22 q-30 0 -30 -22z" fill="#fff"/><path d="M290 162 h60" stroke="#c8302a" stroke-width="4"/><path d="M335 120 l-8 44 M345 122 l-14 42" stroke="#6b4423" stroke-width="3"/>'],
+ station:['<rect width="400" height="240" fill="#e7eaee"/><rect x="0" y="150" width="400" height="90" fill="#9aa3ad"/><rect x="0" y="150" width="400" height="8" fill="#ffd84a"/><rect x="250" y="26" width="138" height="54" rx="8" fill="#fff" stroke="#c9ced5" stroke-width="2"/><circle cx="278" cy="53" r="18" fill="#fff" stroke="#f39700" stroke-width="6"/><text x="278" y="60" text-anchor="middle" font-size="18" font-weight="700" fill="#1b1b1b">G</text><text x="340" y="50" text-anchor="middle" font-size="15" font-weight="700" fill="#1b1b1b">銀座線</text><text x="340" y="68" text-anchor="middle" font-size="11" fill="#5b6170">Ginza Line</text><rect x="12" y="30" width="110" height="34" rx="6" fill="#1d3767"/><text x="67" y="52" text-anchor="middle" font-size="13" fill="#fff">のりば  Platform</text>',''],
+ hotel:['<rect width="400" height="240" fill="#e9e4dc"/><rect x="24" y="30" width="90" height="70" fill="#cdbfa8"/><rect x="30" y="36" width="78" height="58" fill="#7ea6ff" opacity=".5"/><rect x="290" y="34" width="86" height="22" rx="4" fill="#22345a"/><text x="333" y="50" text-anchor="middle" font-size="12" fill="#fff">FRONT</text>',
+        '<rect y="170" width="400" height="70" fill="#22345a"/><rect y="170" width="400" height="7" fill="#c9a96a"/><path d="M80 166 a12 12 0 0 1 24 0z" fill="#c9a96a"/><rect x="76" y="165" width="32" height="4" fill="#8f7a4d"/><rect x="300" y="160" width="26" height="12" rx="3" fill="#c9a96a"/>']
+};
+function person(p,m){
+  const eyes=m==='h'?'<path d="M-19 104 q6 -7 12 0 M7 104 q6 -7 12 0" stroke="#1b1b1b" stroke-width="3" fill="none" stroke-linecap="round"/>':'<circle cx="-13" cy="103" r="4" fill="#1b1b1b"/><circle cx="13" cy="103" r="4" fill="#1b1b1b"/>';
+  const brow=m==='c'?'<path d="M-21 88 l14 4 M21 88 l-14 4" stroke="#1b1b1b" stroke-width="3" stroke-linecap="round"/>':'<path d="M-20 91 q7 -4 13 0 M7 91 q7 -4 13 0" stroke="#1b1b1b" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+  const mouth=m==='h'?'<path d="M-11 117 q11 14 22 0z" fill="#b8423a"/>':m==='c'?'<path d="M-7 123 q7 -5 14 0" stroke="#1b1b1b" stroke-width="3" fill="none" stroke-linecap="round"/>':'<path d="M-8 119 q8 6 16 0" stroke="#1b1b1b" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  return `<g transform="translate(200,8)"><ellipse cx="0" cy="232" rx="90" ry="8" fill="#000" opacity=".12"/>
+  <path d="M-68 240 Q-66 152 0 146 Q66 152 68 240Z" fill="${p.shirt}"/><path d="M-30 150 Q0 172 30 150 L22 146 Q0 160 -22 146Z" fill="#000" opacity=".15"/>
+  ${p.apron?`<path d="M-38 168 h76 v72 h-76z" fill="${p.apron}"/><rect x="-38" y="182" width="76" height="6" fill="#fff" opacity=".8"/>`:''}
+  ${p.tie?'<path d="M-6 150 h12 l-3 10 l6 40 l-9 10 l-9 -10 l6 -40z" fill="#c9a96a"/>':''}
+  <rect x="-11" y="128" width="22" height="22" fill="${SK}"/><circle cx="0" cy="100" r="40" fill="${SK}"/><circle cx="-40" cy="104" r="8" fill="${SK}"/><circle cx="40" cy="104" r="8" fill="${SK}"/>
+  <path d="M-42 100 Q-46 52 0 54 Q46 52 42 100 Q36 74 0 72 Q-30 74 -42 100Z" fill="${p.hair}"/>
+  ${p.band?'<rect x="-42" y="66" width="84" height="10" rx="4" fill="#fff"/><path d="M-42 71 l-12 -6 l2 12z" fill="#fff"/>':''}
+  ${p.hat?'<path d="M-42 72 Q0 34 42 72Z" fill="#1d3767"/><rect x="-44" y="68" width="88" height="8" rx="3" fill="#14264a"/><path d="M-6 50 h12 v10 h-12z" fill="#ffd84a"/><path d="M-30 76 q30 10 60 0 l4 6 q-34 12 -68 0z" fill="#0e1b36"/>':''}
+  ${brow}${eyes}${m==='h'?'<circle cx="-24" cy="114" r="6" fill="#ff8f8f" opacity=".5"/><circle cx="24" cy="114" r="6" fill="#ff8f8f" opacity=".5"/>':''}${mouth}
+  ${m==='c'?'<text x="52" y="62" font-size="34" font-weight="700" fill="#d2372b">?</text>':''}</g>`;
+}
+const draw=(sc,m)=>BG[sc.bg][0]+person(sc.p,m)+BG[sc.bg][1];
+let tm='n';
+function renderPick(){
+  $('#tpick').hidden=false;$('#tplay').hidden=true;
+  const tk=S.tk||{},n=SCN.filter(x=>tk[x.id]).length;
+  $('#ttitle').textContent=n?`會話遊戲：已經走過 ${n} / ${SCN.length} 個場景`:'會話遊戲：到日本走一趟';
+  $('#scs').innerHTML=SCN.map(x=>`<button class="sc" data-sc="${x.id}"><svg viewBox="0 0 400 240" aria-hidden="true">${draw(x,'n')}</svg><div><b>${x.name}</b><span class="stars">${tk[x.id]?'★'.repeat(tk[x.id])+'☆'.repeat(3-tk[x.id]):''}</span> <span class="muted">${x.steps.length} 段對話・跟${x.who}說話</span></div></button>`).join('');
+  segs();
+}
+function renderPlay(){
+  const G=S.tg,sc=SCN.find(x=>x.id===G.sc);if(!sc){S.tg=null;renderPick();return}
+  $('#tpick').hidden=true;$('#tplay').hidden=false;
+  if(G.i>=sc.steps.length){
+    const st=G.ok/sc.steps.length>=.9?3:G.ok/sc.steps.length>=.6?2:1;
+    $('#tsvg').innerHTML=draw(sc,'h');$('#tprog').textContent=sc.name+'・完成';
+    $('#bub').innerHTML=`<div class="fin"><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><div class="jp" style="font:600 28px 'Klee One',serif">おつかれさまでした！</div><p>${sc.steps.length} 段對話裡，${G.ok} 段一次就答對。</p></div>`;
+    $('#topts').innerHTML='<button data-t="again" style="min-height:52px;text-align:center">再玩一次</button><button data-t="pick" style="min-height:52px;text-align:center">換一個場景</button>';
+    $('#tfb').innerHTML='';return;
+  }
+  const s=sc.steps[G.i],lv=S.tl||'e',show=lv==='e'||G.rz,txt=lv!=='l'||G.rt||G.done;
+  $('#tsvg').innerHTML=draw(sc,G.mood||'n');$('#tsvg').setAttribute('aria-label',sc.name+'場景，'+sc.who);
+  $('#tprog').textContent=`${sc.name}・第 ${G.i+1} / ${sc.steps.length} 段`;
+  $('#bub').innerHTML=s.nar?`<div class="nar">${s.nar}</div>`:`<span class="who">${sc.who}</span><div class="jp">${txt?s.n:'（只聽不看字，按「再聽一次」）'}</div>${show&&txt?`<div class="zh">${s.z}</div>`:''}<div class="bt"><button data-t="say">再聽一次</button>${lv!=='e'&&!(show&&txt)?`<button data-t="rz">看${txt?'中文':'文字'}</button>`:''}</div>`;
+  $('#topts').innerHTML=G.ord.map(k=>{const o=s.c[k],st=G.picked?.includes(k)?(o[2]?'good':'bad'):'';return`<button data-o="${k}" class="${st}"${G.done||st?' disabled':''}><span class="j">${o[0]}</span>${lv==='e'||st||G.done?`<span class="z">${o[1]}</span>`:''}</button>`}).join('');
+  const last=G.picked?.length?s.c[G.picked[G.picked.length-1]]:null;
+  $('#tfb').innerHTML=!last?`<span class="muted">${s.nar?'你要說什麼？':'你要怎麼回？'}</span>`:last[2]?`<span class="g">${['很自然！','沒錯！','完美！'][G.i%3]}${last[3]?' '+last[3]:''}</span><button data-t="next" class="good2">繼續 →</button>`:`<span class="b">${last[3]||'這句不太對喔。'} 再選一次吧。</span>`;
+}
+function startScene(id){S.tg={sc:id,i:0,ok:0,miss:false,ord:[],picked:[],done:false,mood:'n'};enterStep();}
+function enterStep(){const G=S.tg,sc=SCN.find(x=>x.id===G.sc),s=sc.steps[G.i];G.picked=[];G.done=false;G.miss=false;G.mood='n';G.rz=false;G.rt=false;
+  if(s){G.ord=shuf(s.c.map((_,k)=>k));if(s.n)say(s.n)}else{const st=G.ok/sc.steps.length>=.9?3:G.ok/sc.steps.length>=.6?2:1;S.tk=S.tk||{};S.tk[sc.id]=Math.max(S.tk[sc.id]||0,st)}
+  save();renderPlay()}
+$('#scs').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(b)startScene(b.dataset.sc)});
+$('#t-lv').addEventListener('click',e=>{const x=e.target.closest('button')?.dataset.x;if(x){S.tl=x;save();segs()}});
+$('#tback').addEventListener('click',()=>{S.tg=null;save();renderPick()});
+$('#tplay').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const G=S.tg;if(!G)return;const sc=SCN.find(x=>x.id===G.sc),s=sc.steps[G.i];
+  if(b.dataset.o!=null){const k=+b.dataset.o,o=s.c[k];G.picked.push(k);say(o[0]);
+    const d=today(),lg=S.log[d]||(S.log[d]={n:0,c:0});if(G.picked.length===1){lg.n++;if(o[2])lg.c++}
+    if(o[2]){G.done=true;G.mood='h';if(!G.miss)G.ok++}else{G.miss=true;G.mood='c'}save();renderPlay();return}
+  const t=b.dataset.t;
+  if(t==='next'){G.i++;enterStep()}
+  else if(t==='say'){if(s?.n)say(s.n)}
+  else if(t==='rz'){if(S.tl==='l'&&!G.rt)G.rt=true;else G.rz=true;renderPlay()}
+  else if(t==='again')startScene(G.sc);
+  else if(t==='pick'){S.tg=null;save();renderPick()}
+});
+function renderTalk(){S.tg?renderPlay():renderPick()}
 addEventListener('hashchange',show);
 
 function start(d){
