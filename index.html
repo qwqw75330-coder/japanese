@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>日文學習</title>
-<meta name="claude:search" content="日文學習 App：平假名與片假名測驗、五十音表、N5 單字卡、用歌學日文（藤井風、米津玄師、YOASOBI、宇多田光的分級歌單，搭配 YouTube 播放器逐句練唱）、旅遊會話與日常口語，以及在便利商店、拉麵店、車站、飯店跟角色對話的會話遊戲與學習進度。可選擇題或打字作答，點擊假名可聽發音，單字卡用間隔重複安排複習。靛藍與朱紅配色，像日文課本與練習卡。Japanese learning app, kana quiz, flashcards, hiragana katakana chart.">
+<meta name="claude:search" content="日文學習 App：平假名與片假名測驗、五十音表、N5 單字卡、用歌學日文（藤井風、米津玄師、YOASOBI、宇多田光的分級歌單，搭配 YouTube 播放器逐句練唱）、旅遊會話與日常口語，以及分成入門、初級、中級的像素 RPG 會話遊戲（便利商店、拉麵店、車站、飯店、藥妝店、居酒屋、計程車、朋友聊天、電話訂位）和文法挑戰（助詞、動詞變化、敬語）與學習進度。可選擇題或打字作答，點擊假名可聽發音，單字卡用間隔重複安排複習。靛藍與朱紅配色，像日文課本與練習卡。Japanese learning app, kana quiz, flashcards, hiragana katakana chart.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -181,6 +181,16 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 .topts button .z{color:#c9d3ff}
 .topts button:hover:not([disabled]) .j::before,.topts button:focus-visible .j::before{content:"▶ "}
 .topts button.good{background:#1d7a4f}.topts button.bad{border-color:#ff6b5d;color:#ff9b91;opacity:.85}
+.lvh{grid-column:1/-1;margin:14px 0 0;display:flex;align-items:baseline;gap:10px;border-bottom:3px solid var(--ind);padding-bottom:6px}.lvh small{font-size:14px;color:var(--mute);font-weight:400}
+.lvb{font-size:12px;color:#fff;background:var(--blue);border-radius:6px;padding:0 6px;font-weight:400}
+.gcard{max-width:760px;border:2px solid var(--ind);box-shadow:none}
+.gq{font:600 clamp(26px,5vw,38px)/1.5 "Klee One","Zen Kaku Gothic New",serif;margin:18px 0 22px;text-align:center}
+.gq u{text-decoration:none;display:inline-block;min-width:2.4em;border-bottom:3px solid var(--red);color:var(--red)}
+.gq small{display:block;font:15px/1.4 "Zen Kaku Gothic New","Noto Sans TC",sans-serif;color:var(--mute);margin-top:6px}
+.gopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gopts button{min-height:60px;font:600 22px "Klee One","Zen Kaku Gothic New",serif}
+.gopts button.good{background:var(--ok);border-color:var(--ok);color:#fff}.gopts button.bad{background:var(--red);border-color:var(--red);color:#fff}
+.fb .exp{display:block;color:var(--ink);font-weight:400;margin-top:4px}
 footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .25s ease}@keyframes pop{from{transform:scale(.92);opacity:.4}}}
@@ -195,6 +205,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
       <a href="#chart" data-v="chart">五十音表</a>
       <a href="#vocab" data-v="vocab">單字卡</a>
       <a href="#talk" data-v="talk">會話遊戲</a>
+      <a href="#grammar" data-v="grammar">文法挑戰</a>
       <a href="#songs" data-v="songs">用歌學</a>
       <a href="#progress" data-v="progress">學習進度</a>
     </nav>
@@ -249,6 +260,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
     <h2>單字與會話卡</h2>
     <div class="ctl">
       <div class="seg" id="v-cat"></div>
+      <div class="seg" id="v-lv"><button data-x="all">全部程度</button><button data-x="1">入門</button><button data-x="2">初級（N4）</button><button data-x="3">中級（N3）</button></div>
       <div class="seg" id="v-dir"><button data-x="jz">日 → 中</button><button data-x="zj">中 → 日</button></div>
     </div>
     <div class="vg">
@@ -279,6 +291,19 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
       <div class="bub" id="bub"></div>
       <div class="topts" id="topts"></div>
       <div class="tfb" id="tfb"></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-grammar" class="band" hidden>
+  <div class="wrap">
+    <h2 id="gtitle">文法挑戰</h2>
+    <div class="ctl"><div class="seg" id="g-lv"><button data-x="1">入門：助詞</button><button data-x="2">初級：動詞變化</button><button data-x="3">中級：敬語與語氣</button></div></div>
+    <div class="card gcard">
+      <div class="qtop"><span id="gprog"></span><span id="gbest"></span></div>
+      <div id="gq" class="gq"></div>
+      <div id="gopts" class="gopts"></div>
+      <div id="gfb" class="fb"></div>
     </div>
   </div>
 </section>
@@ -387,7 +412,7 @@ const ROWS={},ALL=[];
 for(const s in R){ROWS[s]=R[s].map(r=>r.split(' ').map(t=>{if(t==='-')return null;const o={h:t.match(/^[^a-z]+/)[0],r:t.match(/[a-z]+$/)[0],s};ALL.push(o);return o}))}
 const ALT={'し':['si'],'ち':['ti'],'つ':['tu'],'ふ':['hu'],'じ':['zi'],'ぢ':['di','zi'],'づ':['du'],'を':['o'],'ん':['nn'],'しゃ':['sya'],'しゅ':['syu'],'しょ':['syo'],'ちゃ':['tya','cya'],'ちゅ':['tyu','cyu'],'ちょ':['tyo','cyo'],'じゃ':['zya','jya'],'じゅ':['zyu','jyu'],'じょ':['zyo','jyo']};
 const kata=s=>[...s].map(c=>String.fromCharCode(c.charCodeAt(0)+0x60)).join('');
-const CATS={g:'問候',n:'數字',p:'人物',f:'飲食',l:'地點',t:'時間',v:'動詞',a:'形容詞',j:'歌詞常用字',r:'旅遊：你要說的',s:'旅遊：店員會說的',c:'日常口語',m:'我的單字'};
+const CATS={g:'問候',n:'數字',p:'人物',f:'飲食',l:'地點',t:'時間',v:'動詞',a:'形容詞',j:'歌詞常用字',r:'旅遊：你要說的',s:'旅遊：店員會說的',c:'日常口語',w:'生活',m:'我的單字'};
 const W=[
 ['おはよう','','早安','g'],['こんにちは','','你好、午安','g'],['こんばんは','','晚上好','g'],['ありがとう','','謝謝','g'],['すみません','','不好意思、對不起','g'],['さようなら','','再見','g'],['おやすみなさい','','晚安（睡前）','g'],['いただきます','','我開動了','g'],
 ['いち','一','一','n'],['に','二','二','n'],['さん','三','三','n'],['よん','四','四','n'],['ご','五','五','n'],['ろく','六','六','n'],['なな','七','七','n'],['はち','八','八','n'],['きゅう','九','九','n'],['じゅう','十','十','n'],
@@ -400,8 +425,16 @@ const W=[
 ['きみ','君','你（歌詞常用）','j'],['ぼく','僕','我（男性常用）','j'],['そら','空','天空','j'],['こころ','心','心','j'],['ゆめ','夢','夢、夢想','j'],['なみだ','涙','眼淚','j'],['あい','愛','愛','j'],['こい','恋','戀愛','j'],['ほし','星','星星','j'],['ひかり','光','光','j'],['かぜ','風','風','j'],['はな','花','花','j'],['うた','歌','歌','j'],['せかい','世界','世界','j'],['みち','道','路、道路','j'],['ずっと','','一直','j'],['いつか','','總有一天','j'],['あいたい','会いたい','好想見你','j'],['わすれない','忘れない','不會忘記','j'],['はしる','走る','跑','j'],['かえる','帰る','回家、回去','j'],['たび','旅','旅行、旅途','j'],['かける','駆ける','奔跑','j'],['みちる','満ちる','充滿、盈滿','j'],
 ['すみません','','不好意思（叫店員、問路、借過都用這句）','r'],['これください','','我要這個','r'],['これ、いくらですか','','這個多少錢？','r'],['トイレはどこですか','','廁所在哪裡？','r'],['だいじょうぶです','大丈夫です','不用了，沒關係（委婉拒絕）','r'],['おかいけいおねがいします','お会計お願いします','麻煩結帳','r'],['カードでおねがいします','カードでお願いします','我要刷卡','r'],['ふたりです','二人です','兩位（進餐廳時）','r'],['おすすめはなんですか','おすすめは何ですか','推薦什麼？','r'],['これにします','','我點這個','r'],['ふくろはいらないです','袋はいらないです','不用袋子','r'],['しゃしんとってもいいですか','写真撮ってもいいですか','可以拍照嗎？','r'],['えいごのメニューありますか','英語のメニューありますか','有英文菜單嗎？','r'],['ここまでおねがいします','ここまでお願いします','請到這裡（給計程車司機看地圖）','r'],['ごちそうさまでした','','吃飽了，謝謝招待','r'],['もういちどおねがいします','もう一度お願いします','請再說一次','r'],
 ['いらっしゃいませ','','歡迎光臨','s'],['なんめいさまですか','何名様ですか','請問幾位？','s'],['てんないでおめしあがりですか','店内でお召し上がりですか','內用嗎？','s'],['おもちかえりですか','お持ち帰りですか','外帶嗎？','s'],['ふくろおつけしますか','袋お付けしますか','需要袋子嗎？','s'],['あたためますか','温めますか','要加熱嗎？（便利商店）','s'],['ポイントカードはおもちですか','ポイントカードはお持ちですか','有集點卡嗎？','s'],['しょうしょうおまちください','少々お待ちください','請稍等','s'],['いじょうでよろしいですか','以上でよろしいですか','這樣就好了嗎？','s'],
-['めっちゃ','','超級、非常','c'],['やばい','','糟了／超讚（看情況）','c'],['マジで','','真的假的？／真的','c'],['うそ！','','不會吧！','c'],['なるほど','','原來如此','c'],['そうそう','','對對對','c'],['ちょっと…','','有點…（委婉拒絕）','c'],['うまい！','','好吃！（比較隨興的說法）','c']
+['めっちゃ','','超級、非常','c'],['やばい','','糟了／超讚（看情況）','c'],['マジで','','真的假的？／真的','c'],['うそ！','','不會吧！','c'],['なるほど','','原來如此','c'],['そうそう','','對對對','c'],['ちょっと…','','有點…（委婉拒絕）','c'],['うまい！','','好吃！（比較隨興的說法）','c'],
+['あつめる','集める','收集','v',2],['しらべる','調べる','查、調查','v',2],['えらぶ','選ぶ','選擇','v',2],['てつだう','手伝う','幫忙','v',2],['つたえる','伝える','傳達、轉告','v',2],['わすれる','忘れる','忘記','v',2],['おぼえる','覚える','記住、學會','v',2],['まにあう','間に合う','來得及','v',2],['まちがえる','間違える','弄錯','v',2],['よやくする','予約する','預約','v',2],['あんないする','案内する','帶路、介紹','v',2],['きにする','気にする','在意','v',2],
+['べんり','便利','方便','a',2],['ふべん','不便','不方便','a',2],['ひつよう','必要','需要、必要','a',2],['ていねい','丁寧','有禮貌、仔細','a',2],['ねむい','眠い','想睡','a',2],['うれしい','嬉しい','開心','a',2],['さびしい','寂しい','寂寞','a',2],['はずかしい','恥ずかしい','害羞、丟臉','a',2],['こわい','怖い','可怕','a',2],['すごい','','厲害','a',2],
+['しゅみ','趣味','興趣、嗜好','w',2],['しごと','仕事','工作','w',2],['やくそく','約束','約定','w',2],['よてい','予定','計畫、行程','w',2],['りゆう','理由','理由','w',2],['けいけん','経験','經驗','w',2],['きょうみ','興味','興趣（對…有興趣）','w',2],['ねだん','値段','價格','w',2],['でんしゃ','電車','電車','w',2],['のりかえ','乗り換え','轉乘','w',2],['てんき','天気','天氣','w',2],['じかん','時間','時間','w',2],
+['たしか','確か','確實、好像是','a',3],['いがい','意外','意外','a',3],['なつかしい','懐かしい','懷念的','a',3],['もったいない','','可惜、浪費','a',3],['しかたない','仕方ない','沒辦法','a',3],['めんどう','面倒','麻煩','a',3],
+['あきらめる','諦める','放棄','v',3],['まよう','迷う','猶豫、迷路','v',3],['なやむ','悩む','煩惱','v',3],['ためす','試す','嘗試','v',3],['すすめる','勧める','推薦','v',3],['ことわる','断る','拒絕','v',3],['ゆるす','許す','原諒','v',3],['うたがう','疑う','懷疑','v',3],
+['きもち','気持ち','心情、感受','w',3],['ふんいき','雰囲気','氣氛','w',3],['かんかく','感覚','感覺','w',3],['じょうほう','情報','資訊','w',3],['きかい','機会','機會','w',3],['しゅうかん','習慣','習慣','w',3],['げんいん','原因','原因','w',3],['えいきょう','影響','影響','w',3],
+['なんか','','好像、總覺得（口語）','c',3],['けっこう','結構','相當、還蠻','c',3],['さすが','','不愧是','c',3],['せっかく','','難得、特地','c',3]
 ];
+const LVN={1:'入門',2:'初級',3:'中級'};
 const SONGS=[
 ['lemon','米津玄師','Lemon',1,'節奏慢、咬字清楚，副歌重複，很多人的第一首日文歌。'],
 ['paprika','米津玄師 / Foorin','パプリカ',1,'寫給小朋友唱的歌，用字簡單，邊唱邊認假名剛剛好。'],
@@ -474,7 +507,7 @@ function renderSide(){
   segs();
 }
 function segs(){
-  const m={'#t-lv':S.tl||'e','#s-script':S.script,'#s-mode':S.mode,'#c-script':S.cs,'#p-script':S.ps,'#v-dir':S.dir,'#v-cat':S.cat};
+  const m={'#v-lv':S.vl||'all','#g-lv':String(S.gl||1),'#t-lv':S.tl||'e','#s-script':S.script,'#s-mode':S.mode,'#c-script':S.cs,'#p-script':S.ps,'#v-dir':S.dir,'#v-cat':S.cat};
   for(const id in m)$$(id+' button').forEach(b=>b.classList.toggle('on',b.dataset.x===m[id]));
   $$('#s-sets button').forEach(b=>b.classList.toggle('on',S.sets.includes(b.dataset.x)));
 }
@@ -485,7 +518,7 @@ function renderChart(){
     return`<div class="cell" data-h="${x.h}" role="button" tabindex="0"><span class="k">${a}${S.cs==='m'?`<span class="s">${kata(x.h)}</span>`:''}</span><span class="r">${x.r}</span></div>`}).join('')}
   segs();
 }
-const vlist=()=>WL().filter(x=>S.cat==='all'||x.w[3]===S.cat).map(x=>x.id);
+const vlist=()=>WL().filter(x=>(S.cat==='all'||x.w[3]===S.cat)&&(!S.vl||S.vl==='all'||(x.w[4]||1)===+S.vl)).map(x=>x.id);
 function vqueue(){const now=Date.now(),L=vlist();return[...L.filter(i=>S.v[i]&&S.v[i].due<=now),...L.filter(i=>!S.v[i])]}
 function renderVocab(){
   $('#v-cat').innerHTML=[['all','全部'],...Object.entries(CATS)].map(([k,n])=>`<button data-x="${k}">${n}</button>`).join('');
@@ -510,7 +543,7 @@ function renderVocab(){
 }
 function renderTable(){
   const s=$('#vs').value.trim().toLowerCase();
-  $('#vt').innerHTML=WL().filter(({w})=>!s||w.join(' ').toLowerCase().includes(s)).map(({w,id})=>{const b=S.v[id]?.b||0;w=w.map(esc);return`<tr data-i="${id}"><td style="font-weight:700">${w[1]||w[0]}</td><td>${w[0]}</td><td>${w[2]}</td><td class="dots" title="${b}/5">${'●'.repeat(b)}<span class="muted">${'○'.repeat(5-b)}</span></td></tr>`}).join('');
+  $('#vt').innerHTML=WL().filter(({w})=>!s||w.join(' ').toLowerCase().includes(s)).map(({w,id})=>{const b=S.v[id]?.b||0;w=w.map(esc);return`<tr data-i="${id}"><td style="font-weight:700">${w[1]||w[0]}${(+w[4]||1)>1?` <small class="lvb">${LVN[w[4]]}</small>`:''}</td><td>${w[0]}</td><td>${w[2]}</td><td class="dots" title="${b}/5">${'●'.repeat(b)}<span class="muted">${'○'.repeat(5-b)}</span></td></tr>`}).join('');
 }
 function grade(ok){
   const i=S.vi,o=S.v[i]||{b:0};o.b=ok?Math.min((S.v[i]?o.b:0)+1,5):0;o.due=Date.now()+IV[o.b];o.t=Date.now();S.v[i]=o;S.vi=null;S.flip=false;save();renderVocab();
@@ -528,9 +561,9 @@ function renderProgress(){
   segs();
 }
 function show(){
-  let v=location.hash.slice(1);if(!['quiz','chart','vocab','talk','songs','progress'].includes(v))v='quiz';S.view=v;
+  let v=location.hash.slice(1);if(!['quiz','chart','vocab','talk','grammar','songs','progress'].includes(v))v='quiz';S.view=v;
   $$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
-  ({quiz:()=>{renderSide();if(!q)next();else renderQ()},chart:renderChart,vocab:renderVocab,talk:renderTalk,songs:()=>{renderSongs();renderLib();renderLyr();if(C().url&&src!=='yt')loadYT(C().url);$$('#spd button').forEach(b=>b.classList.toggle('on',b.dataset.x===S.spd))},progress:renderProgress})[v]();
+  ({quiz:()=>{renderSide();if(!q)next();else renderQ()},chart:renderChart,vocab:renderVocab,talk:renderTalk,grammar:renderGrammar,songs:()=>{renderSongs();renderLib();renderLyr();if(C().url&&src!=='yt')loadYT(C().url);$$('#spd button').forEach(b=>b.classList.toggle('on',b.dataset.x===S.spd))},progress:renderProgress})[v]();
 }
 
 // events
@@ -555,6 +588,7 @@ $('#v-dir').addEventListener('click',e=>{const x=e.target.closest('button')?.dat
 $('#fc').addEventListener('click',()=>{if(S.vi!==null){S.flip=!S.flip;renderVocab();if(S.flip)say(byId(S.vi)[0])}});
 $('#vbtn').addEventListener('click',e=>{const g=e.target.closest('button')?.dataset.g;if(!g)return;if(g==='say')say(byId(S.vi)[0]);else if(g==='flip'){S.flip=true;renderVocab();say(byId(S.vi)[0])}else grade(g==='1')});
 $('#vs').addEventListener('input',renderTable);
+$('#v-lv').addEventListener('click',e=>{const x=e.target.closest('button')?.dataset.x;if(x){S.vl=x;S.vi=null;S.flip=false;save();renderVocab()}});
 $('#vt').addEventListener('click',e=>{const r=e.target.closest('tr');if(r)say(byId(r.dataset.i)[0])});
 $('#reset').addEventListener('click',()=>{
   if(!resetArm){resetArm=true;$('#reset').textContent='確定清除？再按一次';$('#rmsg').textContent='答題紀錄與單字卡進度都會清空，無法復原。';setTimeout(()=>{resetArm=false;$('#reset').textContent='清除所有紀錄';$('#rmsg').textContent=''},5000);return}
@@ -636,7 +670,7 @@ $('#wf').addEventListener('submit',e=>{e.preventDefault();const a=$('#wa').value
 $('#gojp').addEventListener('click',()=>{S.cat='j';S.vi=null;S.flip=false;save();location.hash='vocab'});
 
 const SCN=[
-{id:'konbini',name:'便利商店',who:'店員',bg:'konbini',p:{shirt:'#2f6fd6',hair:'#e07b39',eye:'#2f9e5b',apron:'#2f9e5b',long:1},steps:[
+{id:'konbini',lv:1,name:'便利商店',who:'店員',bg:'konbini',p:{shirt:'#2f6fd6',hair:'#e07b39',eye:'#2f9e5b',apron:'#2f9e5b',long:1},steps:[
  {n:'いらっしゃいませー。',z:'歡迎光臨～',c:[['これ、お願いします。','（把商品放上櫃台）麻煩結這個',1,'把東西放上櫃台說這句就好。'],['いただきます。','我開動了',0,'「いただきます」是吃飯前說的喔。'],['おやすみなさい。','晚安',0,'這是睡前說的。']]},
  {n:'お弁当、温めますか？',z:'便當要加熱嗎？',c:[['はい、お願いします。','好，麻煩你',1,''],['大丈夫です。','不用了',1,'「大丈夫です」在這裡是「不用了」，也是對的！'],['いくらですか？','多少錢？',0,'店員在問要不要加熱，回答「はい、お願いします」或「大丈夫です」。']]},
  {n:'袋はご利用ですか？',z:'需要袋子嗎？',c:[['袋はいらないです。','不用袋子',1,''],['はい、お願いします。','好，麻煩了',1,'日本的塑膠袋要另外付幾日圓，想要就這樣說。'],['トイレはどこですか？','廁所在哪裡？',0,'店員在問你要不要袋子喔。']]},
@@ -644,7 +678,7 @@ const SCN=[
  {n:'お会計、780円です。',z:'一共 780 日圓。',c:[['カードでお願いします。','我刷卡',1,''],['はい。','（拿出現金）好',1,'直接把錢放在收銀台的小托盤上就好。'],['おすすめは何ですか？','推薦什麼？',0,'結帳時不會這樣問喔。']]},
  {n:'ありがとうございましたー。',z:'謝謝光臨～',c:[['どうも。','謝啦（簡短道謝）',1,'日本人離開店時常小聲說「どうも」或點個頭。'],['ありがとうございます。','謝謝',1,''],['さようなら。','再見',0,'店裡不太說「さようなら」，它比較像要很久不見的再見。']]}
 ]},
-{id:'ramen',name:'拉麵店',who:'店員',bg:'ramen',p:{shirt:'#1b1b1b',hair:'#26264a',eye:'#a0522d',band:1},steps:[
+{id:'ramen',lv:1,name:'拉麵店',who:'店員',bg:'ramen',p:{shirt:'#1b1b1b',hair:'#26264a',eye:'#a0522d',band:1},steps:[
  {n:'いらっしゃいませ！何名様ですか？',z:'歡迎光臨！請問幾位？',c:[['二人です。','兩位',1,'也可以比出手指再說「二人です」。'],['これください。','我要這個',0,'先告訴店員有幾個人。'],['ごちそうさまでした。','吃飽了，謝謝招待',0,'這是吃完才說的。']]},
  {n:'こちらのお席へどうぞ。',z:'這邊請坐。',c:[['ありがとうございます。','謝謝',1,''],['英語のメニューありますか？','有英文菜單嗎？',1,'需要的話直接問，很自然。'],['温めますか？','要加熱嗎？',0,'這是便利商店店員會問你的話。']]},
  {n:'ご注文はお決まりですか？',z:'決定好要點什麼了嗎？',c:[['おすすめは何ですか？','推薦什麼？',1,''],['もう少し待ってください。','請再等一下',1,'還沒決定就這樣說。'],['袋はいらないです。','不用袋子',0,'在餐廳裡用不到這句喔。']]},
@@ -654,19 +688,58 @@ const SCN=[
  {nar:'吃飽了！你舉手叫店員，想要結帳。',c:[['すみません、お会計お願いします。','不好意思，麻煩結帳',1,'先用「すみません」叫人，再說「お会計お願いします」。'],['めっちゃうまい！','超好吃！',0,'店員會很開心，但不知道你要結帳喔。'],['いただきます。','我開動了',0,'已經吃完了喔。']]},
  {n:'ありがとうございました！',z:'謝謝光臨！',c:[['ごちそうさまでした！','謝謝招待！',1,'離開時對店員說這句，非常道地。'],['どうも！','謝啦！',1,''],['いらっしゃいませ。','歡迎光臨',0,'這是店員說的話。']]}
 ]},
-{id:'station',name:'車站問路',who:'站務員',bg:'station',p:{shirt:'#1d3767',hair:'#3b5ba5',eye:'#3b5ba5',hat:1},steps:[
+{id:'station',lv:1,name:'車站問路',who:'站務員',bg:'station',p:{shirt:'#1d3767',hair:'#3b5ba5',eye:'#3b5ba5',hat:1},steps:[
  {nar:'你想去淺草，但找不到要搭哪一線，看到一位站務員。',c:[['すみません。','不好意思',1,'先用「すみません」叫住對方。'],['マジで？','真的假的？',0,'這是朋友之間的口語，對陌生人不適合。'],['いらっしゃいませ。','歡迎光臨',0,'這是店員說的話。']]},
  {n:'はい、どうしましたか？',z:'是，怎麼了嗎？',c:[['浅草に行きたいんですが…','我想去淺草…',1,'「〜に行きたいんですが」是問路最好用的句型。'],['浅草です！','淺草！',1,'對方聽得懂，不過加上「行きたいんですが」更自然。'],['これください。','我要這個',0,'這是買東西用的。']]},
  {n:'浅草ですね。銀座線に乗ってください。',z:'淺草對吧。請搭銀座線。',c:[['銀座線ですね。','銀座線對吧（確認）',1,'重複一次關鍵字確認，是很好的習慣。'],['もう一度お願いします。','請再說一次',1,'聽不懂就請對方再說一次，完全沒問題。'],['ちょっと…','有點…',0,'這是委婉拒絕的意思。']]},
  {n:'あそこのオレンジの看板です。終点ですよ。',z:'就是那邊橘色的指標，淺草是終點站喔。',c:[['なるほど、ありがとうございます！','原來如此，謝謝！',1,''],['うそ！','不會吧！',0,'「うそ！」對陌生人有點失禮。'],['お会計お願いします。','麻煩結帳',0,'這是在店裡結帳用的。']]},
  {n:'いえいえ、気をつけて。',z:'不客氣，路上小心。',c:[['どうも！','謝啦！',1,''],['ありがとうございます。','謝謝',1,''],['いただきます。','我開動了',0,'這是吃飯前說的。']]}
 ]},
-{id:'hotel',name:'飯店入住',who:'櫃台人員',bg:'hotel',p:{shirt:'#7a1f2b',hair:'#4a2c5e',eye:'#8f5fc2',tie:1,long:1},steps:[
+{id:'hotel',lv:1,name:'飯店入住',who:'櫃台人員',bg:'hotel',p:{shirt:'#7a1f2b',hair:'#4a2c5e',eye:'#8f5fc2',tie:1,long:1},steps:[
  {n:'いらっしゃいませ。チェックインですか？',z:'歡迎光臨，要辦入住嗎？',c:[['はい、お願いします。','是的，麻煩了',1,''],['お持ち帰りです。','外帶',0,'這是速食店用的喔。'],['二人です。','兩位',0,'櫃台在問你是不是要入住。']]},
  {n:'お名前をお願いします。',z:'請告訴我您的名字。',c:[['王です。予約しています。','我姓王，有預約',1,'說自己的姓加「です」，再補一句「予約しています」。'],['よろしく！','請多指教！',0,'先告訴對方名字喔。'],['大丈夫です。','不用了',0,'櫃台在問你的名字。']]},
  {n:'パスポートを見せていただけますか？',z:'可以給我看一下護照嗎？',c:[['はい、どうぞ。','好，請',1,'把東西遞給對方時說「どうぞ」。'],['ないです。','沒有',0,'外國旅客入住一定要給護照喔。'],['マジで？','真的假的？',0,'這句對櫃台人員不太禮貌。']]},
  {n:'朝食は七時からです。',z:'早餐七點開始。',c:[['わかりました。','知道了',1,''],['何時までですか？','到幾點呢？',1,'想知道結束時間就這樣問。'],['やばい。','糟了',0,'聽起來像你很驚訝出事了。']]},
  {n:'こちらがお部屋の鍵です。ごゆっくりどうぞ。',z:'這是房間鑰匙，請好好休息。',c:[['ありがとうございます。','謝謝',1,''],['どうも。','謝謝',1,''],['さようなら。','再見',0,'接下來還會住好幾天，不用說這句。']]}
+]},
+{id:'drug',lv:2,name:'藥妝店買藥',who:'藥師',bg:'drug',p:{shirt:'#e9eef5',hair:'#3a2a1d',eye:'#3d6fd1',tie:1},steps:[
+ {n:'いらっしゃいませ。何かお探しですか？',z:'歡迎光臨，在找什麼嗎？',c:[['頭痛薬はありますか？','有頭痛藥嗎？',1,'「〜はありますか」問店裡有沒有某樣東西。'],['お会計お願いします。','麻煩結帳',0,'還沒挑東西喔。'],['二人です。','兩位',0,'這是進餐廳時說的。']]},
+ {n:'こちらです。どんな症状ですか？',z:'在這邊。是什麼症狀呢？',c:[['昨日から頭が痛いんです。','從昨天開始頭痛',1,'「〜んです」是在說明自己的狀況，非常自然。'],['頭が痛いです。','頭痛',1,'簡單說也完全可以。'],['めっちゃうまい！','超好吃！',0,'藥師在問你哪裡不舒服喔。']]},
+ {n:'こちらは一日三回、食後に飲んでください。',z:'這個一天三次，飯後吃。',c:[['食後ですね。わかりました。','飯後對吧，知道了',1,'「食後」是飯後，「食前」是飯前。'],['もう一度お願いします。','請再說一次',1,'聽不清楚就請對方再說一次。'],['いただきます。','我開動了',0,'這是吃飯前說的。']]},
+ {n:'ほかに何かございますか？',z:'還需要其他東西嗎？',c:[['この化粧水も、お願いします。','這瓶化妝水也要',1,'「〜も」＝「〜也」。'],['以上で大丈夫です。','這樣就好了',1,'「以上で」＝「就這些」。'],['おやすみなさい。','晚安',0,'這是睡前說的。']]},
+ {n:'袋にお入れしますか？',z:'要幫您裝袋嗎？',c:[['そのままで大丈夫です。','直接這樣就好',1,'「そのままで」是「就這樣，不用包」。'],['はい、お願いします。','好，麻煩了',1,''],['温めますか？','要加熱嗎？',0,'這是店員會問你的話。']]},
+ {n:'お大事に。',z:'請多保重（祝早日康復）。',c:[['ありがとうございます。','謝謝',1,'「お大事に」是對身體不舒服的人說的關心話。'],['お大事に。','請多保重',0,'這是對方對你說的，你回「謝謝」就好。'],['いらっしゃいませ。','歡迎光臨',0,'這是店員說的話。']]}
+]},
+{id:'izakaya',lv:2,name:'居酒屋',who:'店員',bg:'izakaya',p:{shirt:'#2b2b2b',hair:'#5a3a1e',eye:'#a0522d',band:1,apron:'#7a1f2b'},steps:[
+ {n:'いらっしゃいませー！お二人様ですか？',z:'歡迎光臨！兩位嗎？',c:[['はい、二人です。','對，兩位',1,''],['予約してないんですが、大丈夫ですか？','我們沒預約，可以嗎？',1,'沒預約時這樣問很有禮貌。'],['ごちそうさまでした。','謝謝招待',0,'這是吃完才說的。']]},
+ {n:'先にお飲み物、お伺いします。',z:'先幫您點飲料。',c:[['とりあえず生ビール二つ。','先來兩杯生啤酒',1,'「とりあえず生」是日本居酒屋最經典的一句！'],['烏龍茶をお願いします。','請給我烏龍茶',1,'不喝酒點烏龍茶很常見。'],['チェックインお願いします。','我要辦入住',0,'這是在飯店說的。']]},
+ {n:'こちら、お通しです。',z:'這是開胃小菜。',c:[['ありがとうございます。','謝謝',1,'「お通し」是居酒屋一坐下就送上的小菜，通常會另外收費，是日本的習慣。'],['頼んでないんですけど…','我沒有點耶…',0,'不用擔心，「お通し」是居酒屋的習慣，每一桌都會有。'],['さようなら。','再見',0,'才剛坐下喔。']]},
+ {n:'ご注文お決まりでしたら、お呼びください。',z:'決定好要點什麼再叫我。',c:[['すみません、唐揚げと枝豆ください。','不好意思，請給我炸雞和毛豆',1,'先「すみません」叫人再點菜。'],['おすすめは何ですか？','推薦什麼？',1,''],['ないです。','沒有',0,'店員是請你決定好再叫他。']]},
+ {n:'そろそろラストオーダーですが、いかがですか？',z:'快到最後點餐時間了，還需要什麼嗎？',c:[['大丈夫です。お会計お願いします。','不用了，麻煩結帳',1,'「ラストオーダー」是最後點餐。'],['じゃあ、ビールもう一つ。','那再一杯啤酒',1,''],['いらっしゃいませ。','歡迎光臨',0,'這是店員說的話。']]},
+ {n:'お会計は別々になさいますか？',z:'要分開結帳嗎？',c:[['一緒でお願いします。','一起結',1,''],['別々でお願いします。','分開結',1,'很多店可以分開結，不過人多或忙的時候有些店不行。'],['温めますか？','要加熱嗎？',0,'這是便利商店的問題。']]}
+]},
+{id:'taxi',lv:2,name:'搭計程車',who:'司機',bg:'taxi',p:{shirt:'#2c3e70',hair:'#8a8a8a',eye:'#3a2a1d',hat:1},steps:[
+ {n:'どちらまでですか？',z:'請問到哪裡？',c:[['東京駅までお願いします。','麻煩到東京車站',1,'「〜までお願いします」是搭計程車的萬用句。'],['この住所までお願いします。','（給司機看手機）麻煩到這個地址',1,'把地址給司機看，最不會出錯。'],['いくらですか？','多少錢？',0,'先告訴司機目的地喔。']]},
+ {n:'高速を使ってもよろしいですか？',z:'可以走高速公路嗎？',c:[['はい、急いでいるので。','好，我在趕時間',1,'走高速要另外付過路費。'],['いえ、下の道でお願いします。','不用，請走一般道路',1,'「下の道」是一般道路。'],['なるほど。','原來如此',0,'司機在問你可不可以，要回答喔。']]},
+ {n:'ちょっと混んでますね。',z:'有點塞車呢。',c:[['そうですね。','是啊',1,'「そうですね」是日本人最常用的附和。'],['大丈夫です。','沒關係',1,''],['お大事に。','請保重',0,'這是對生病的人說的。']]},
+ {nar:'快到了，你想在前面的紅綠燈下車。',c:[['次の信号で止めてください。','請在下個紅綠燈停',1,'「次の信号で」＝在下一個紅綠燈。'],['ここで大丈夫です。','在這裡就可以了',1,'很常用的下車說法。'],['いただきます。','我開動了',0,'這是吃飯前說的。']]},
+ {n:'2,800円になります。',z:'一共 2,800 日圓。',c:[['カードで払えますか？','可以刷卡嗎？',1,''],['はい。領収書をお願いします。','好，請給我收據',1,'「領収書」是收據。'],['二人です。','兩位',0,'這是進餐廳時說的。']]},
+ {n:'ありがとうございました。お忘れ物のないように。',z:'謝謝，請別忘了隨身物品。',c:[['ありがとうございました！','謝謝！',1,''],['どうも！','謝啦！',1,''],['ただいま。','我回來了',0,'這是回到家時說的。']]}
+]},
+{id:'friend',lv:3,name:'跟日本朋友聊天',who:'ゆき（朋友）',bg:'cafe',p:{shirt:'#ff8fa3',hair:'#2b2118',eye:'#7a4a2a',long:1},steps:[
+ {n:'あ、久しぶり！元気だった？',z:'啊，好久不見！最近好嗎？',c:[['うん、元気だよ！ゆきは？','嗯，很好啊！妳呢？',1,'朋友之間用常體，「元気だよ」比「元気です」親近。'],['はい、元気です。','是，我很好',1,'沒有錯，不過對朋友有點太客氣了。'],['いらっしゃいませ。','歡迎光臨',0,'這是店員說的話。']]},
+ {n:'最近、何してるの？',z:'最近在忙什麼？',c:[['日本語の勉強してる。けっこう楽しいよ。','在學日文，還蠻好玩的',1,'「〜してる」是「〜している」的口語。'],['仕事がめっちゃ忙しくてさ。','工作超忙的啦',1,'句尾的「さ」是很口語的語氣詞。'],['お会計お願いします。','麻煩結帳',0,'朋友在問你的近況喔。']]},
+ {n:'へえ、すごいじゃん！なんで日本語？',z:'欸～很厲害耶！為什麼學日文？',c:[['日本の歌が好きだから。','因為我喜歡日本的歌',1,'「〜から」用來說明理由。'],['藤井風の歌が好きで、歌いたくて。','我喜歡藤井風，想唱他的歌',1,'「〜くて」連接理由，很自然。'],['トイレはどこですか？','廁所在哪裡？',0,'朋友在問你理由喔。']]},
+ {n:'じゃあ今度カラオケ行こうよ！',z:'那下次一起去唱 KTV 吧！',c:[['いいね！行こう行こう！','好啊！走吧走吧！',1,'重複「行こう」表示很興奮。'],['うーん、ちょっと…','嗯…有點…',1,'這是委婉拒絕。日本人不太直接說「不要」。'],['お大事に。','請保重',0,'這是對生病的人說的。']]},
+ {n:'来週の土曜日とか、どう？',z:'下週六之類的，怎麼樣？',c:[['土曜日なら大丈夫！','週六的話沒問題！',1,'「〜なら」＝「如果是〜的話」。'],['土曜はバイトなんだ。日曜は？','週六要打工耶，週日呢？',1,'「〜なんだ」是在說明狀況的口語。'],['かしこまりました。','好的（店員用語）',0,'這是店員對客人說的，對朋友太正式了。']]},
+ {n:'じゃあ、またね！',z:'那，再見囉！',c:[['うん、またね！','嗯，再見！',1,'「またね」是朋友之間最常用的再見。'],['さようなら。','再見',0,'對朋友說「さようなら」會有點像很久不會見面。'],['失礼します。','告辭了',0,'這是對上司或客戶用的，對朋友太正式。']]}
+]},
+{id:'reserve',lv:3,name:'打電話訂位',who:'餐廳店員',bg:'phone',p:{shirt:'#ffffff',hair:'#1f1712',eye:'#5b3a8a',long:1,apron:'#d2372b'},steps:[
+ {n:'お電話ありがとうございます。さくら亭でございます。',z:'謝謝您的來電，這裡是櫻亭。',c:[['予約をお願いしたいんですが。','我想要預約',1,'打電話訂位的第一句。「〜たいんですが」是委婉提出請求。'],['もしもし、誰ですか？','喂，你是誰？',0,'對方已經報上店名了，直接說要預約就好。'],['いただきます。','我開動了',0,'這是吃飯前說的。']]},
+ {n:'ありがとうございます。ご希望の日時はございますか？',z:'謝謝您。請問想要哪一天、幾點呢？',c:[['明日の夜七時に、三人でお願いします。','明天晚上七點，三個人',1,'日期、時間、人數一次說清楚。'],['三人です。','三個人',1,'也可以，店員會再問你時間。'],['おすすめは何ですか？','推薦什麼？',0,'店員在問日期和時間喔。']]},
+ {n:'申し訳ございません。七時は満席でして…八時でしたらご用意できます。',z:'非常抱歉，七點已經客滿了…八點的話可以安排。',c:[['じゃあ、八時でお願いします。','那就八點',1,''],['そうですか。では、また今度にします。','這樣啊，那下次好了',1,'時間不方便就禮貌地說下次。'],['やばい！','糟了！',0,'對店員說這句不太合適。']]},
+ {n:'お名前とお電話番号をいただけますか？',z:'可以告訴我您的名字和電話嗎？',c:[['王と申します。電話番号は…','我姓王，電話是…',1,'「〜と申します」是比「〜です」更有禮貌的自我介紹。'],['なんで？','為什麼？',0,'訂位都會需要名字和電話喔。'],['ないです。','沒有',0,'店員需要聯絡方式才能幫你訂位。']]},
+ {n:'かしこまりました。明日の八時、三名様でお待ちしております。',z:'好的，明天八點三位，我們等候您的光臨。',c:[['よろしくお願いします。','麻煩你了',1,'最後說「よろしくお願いします」非常日本。'],['ありがとうございます。失礼します。','謝謝，那先這樣',1,'掛電話前說「失礼します」很有禮貌。'],['またね！','再見囉！',0,'這是朋友之間的說法。']]}
 ]}
 ];
 const SK='#f2c9a5';
@@ -677,7 +750,17 @@ const BG={
         '<rect y="172" width="400" height="68" fill="#a8703f"/><rect y="172" width="400" height="8" fill="#8a5a32"/><path d="M290 162 h60 q0 22 -30 22 q-30 0 -30 -22z" fill="#fff"/><path d="M290 162 h60" stroke="#c8302a" stroke-width="4"/><path d="M335 120 l-8 44 M345 122 l-14 42" stroke="#6b4423" stroke-width="3"/>'],
  station:['<rect width="400" height="240" fill="#e7eaee"/><rect x="0" y="150" width="400" height="90" fill="#9aa3ad"/><rect x="0" y="150" width="400" height="8" fill="#ffd84a"/><rect x="250" y="26" width="138" height="54" rx="8" fill="#fff" stroke="#c9ced5" stroke-width="2"/><circle cx="278" cy="53" r="18" fill="#fff" stroke="#f39700" stroke-width="6"/><text x="278" y="60" text-anchor="middle" font-size="18" font-weight="700" fill="#1b1b1b">G</text><text x="340" y="50" text-anchor="middle" font-size="15" font-weight="700" fill="#1b1b1b">銀座線</text><text x="340" y="68" text-anchor="middle" font-size="11" fill="#5b6170">Ginza Line</text><rect x="12" y="30" width="110" height="34" rx="6" fill="#1d3767"/><text x="67" y="52" text-anchor="middle" font-size="13" fill="#fff">のりば  Platform</text>',''],
  hotel:['<rect width="400" height="240" fill="#e9e4dc"/><rect x="24" y="30" width="90" height="70" fill="#cdbfa8"/><rect x="30" y="36" width="78" height="58" fill="#7ea6ff" opacity=".5"/><rect x="290" y="34" width="86" height="22" rx="4" fill="#22345a"/><text x="333" y="50" text-anchor="middle" font-size="12" fill="#fff">FRONT</text>',
-        '<rect y="170" width="400" height="70" fill="#22345a"/><rect y="170" width="400" height="7" fill="#c9a96a"/><path d="M350 166 a12 12 0 0 1 24 0z" fill="#c9a96a"/><rect x="346" y="165" width="32" height="4" fill="#8f7a4d"/><rect x="300" y="160" width="26" height="12" rx="3" fill="#c9a96a"/>']
+        '<rect y="170" width="400" height="70" fill="#22345a"/><rect y="170" width="400" height="7" fill="#c9a96a"/><path d="M350 166 a12 12 0 0 1 24 0z" fill="#c9a96a"/><rect x="346" y="165" width="32" height="4" fill="#8f7a4d"/><rect x="300" y="160" width="26" height="12" rx="3" fill="#c9a96a"/>'],
+ drug:['<rect width="400" height="240" fill="#f7f7fa"/><rect width="400" height="22" fill="#e8508f"/><text x="200" y="17" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">くすり・コスメ</text>'+[64,108,152].map(y=>`<rect x="12" y="${y}" width="120" height="5" fill="#c9ced5"/>`+[0,1,2,3,4,5].map(k=>`<rect x="${14+k*19}" y="${y-20}" width="15" height="20" fill="${['#ffffff','#7ea6ff','#ff9aa8','#ffd84a','#9be0c0','#e8508f'][(k+y)%6]}" stroke="#c9ced5"/>`).join('')+`<rect x="20" y="${y+5}" width="30" height="8" fill="#ffd84a"/>`).join('')+'<rect x="290" y="34" width="96" height="40" fill="#fff" stroke="#e8508f" stroke-width="3"/><text x="338" y="60" text-anchor="middle" font-size="14" font-weight="700" fill="#e8508f">TAX FREE</text>',
+        '<rect y="172" width="400" height="68" fill="#e3e6ea"/><rect y="172" width="400" height="7" fill="#c9ced5"/><rect x="300" y="152" width="40" height="22" fill="#fff" stroke="#c9ced5"/><rect x="306" y="158" width="28" height="4" fill="#e8508f"/>'],
+ izakaya:['<rect width="400" height="240" fill="#3b2618"/>'+[0,1,2,3,4,5,6].map(k=>`<rect x="${110+k*26}" y="12" width="20" height="56" fill="#f5ecd8"/><rect x="${116+k*26}" y="20" width="8" height="38" fill="#3b2618" opacity=".55"/>`).join('')+[40,360].map(x=>`<rect x="${x-18}" y="20" width="36" height="52" rx="10" fill="#d2372b"/><rect x="${x-18}" y="20" width="36" height="6" fill="#1b1b1b"/><rect x="${x-18}" y="66" width="36" height="6" fill="#1b1b1b"/><text x="${x}" y="54" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">酒</text>`).join(''),
+        '<rect y="172" width="400" height="68" fill="#7a4a26"/><rect y="172" width="400" height="8" fill="#5a3418"/>'+[300,330].map(x=>`<rect x="${x}" y="146" width="22" height="28" fill="#f3b41b"/><rect x="${x}" y="142" width="22" height="8" fill="#fff"/><rect x="${x+22}" y="152" width="6" height="14" fill="none" stroke="#f3b41b" stroke-width="3"/>`).join('')],
+ taxi:['<rect width="400" height="240" fill="#9cc7f0"/>'+[[0,60,70],[80,40,90],[170,70,60],[240,30,80],[330,50,70]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${150-y}" fill="#8792a2"/>`+[0,1,2].map(k=>`<rect x="${x+10+k*20}" y="${y+12}" width="10" height="10" fill="#d9e6f5"/><rect x="${x+10+k*20}" y="${y+34}" width="10" height="10" fill="#d9e6f5"/>`).join('')).join('')+'<rect y="150" width="400" height="90" fill="#5b6170"/><rect y="186" width="400" height="6" fill="#fff" opacity=".6"/>',
+        '<rect y="168" width="400" height="72" fill="#2a2a2a"/><rect y="168" width="400" height="6" fill="#444"/><rect x="292" y="182" width="84" height="32" fill="#111"/><text x="334" y="204" text-anchor="middle" font-size="16" font-weight="700" fill="#4fd394">¥2,800</text>'],
+ cafe:['<rect width="400" height="240" fill="#e9ddd0"/><rect x="20" y="24" width="120" height="96" fill="#bfe0f5" stroke="#8a6a4a" stroke-width="6"/><rect x="77" y="24" width="6" height="96" fill="#8a6a4a"/><rect x="28" y="96" width="30" height="24" fill="#2f9e5b"/><rect x="100" y="90" width="26" height="30" fill="#2f9e5b"/><rect x="290" y="30" width="90" height="70" fill="#2b2b2b"/><text x="335" y="52" text-anchor="middle" font-size="12" fill="#fff">MENU</text><text x="335" y="72" text-anchor="middle" font-size="11" fill="#ffd84a">コーヒー ¥450</text><text x="335" y="90" text-anchor="middle" font-size="11" fill="#ffd84a">ケーキ ¥520</text>',
+        '<rect y="174" width="400" height="66" fill="#b8865a"/><rect y="174" width="400" height="7" fill="#9a6c44"/>'+[150,230].map(x=>`<rect x="${x}" y="156" width="22" height="20" fill="#fff"/><rect x="${x+3}" y="158" width="16" height="4" fill="#6b4423"/><rect x="${x+22}" y="160" width="6" height="10" fill="none" stroke="#fff" stroke-width="3"/>`).join('')],
+ phone:['<rect width="400" height="240" fill="#f2e6d6"/><rect x="0" y="0" width="400" height="40" fill="#8a5a32"/><text x="200" y="28" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">さくら亭</text><rect x="20" y="60" width="80" height="100" fill="#fff" stroke="#c9b8a0" stroke-width="3"/><text x="60" y="84" text-anchor="middle" font-size="12" fill="#8a5a32">予約表</text>'+[0,1,2,3].map(k=>`<rect x="30" y="${94+k*14}" width="60" height="4" fill="#c9b8a0"/>`).join('')+'<rect x="300" y="60" width="80" height="60" fill="#ffb3c6"/><text x="340" y="96" text-anchor="middle" font-size="22" fill="#d2372b">桜</text>',
+        '<rect y="172" width="400" height="68" fill="#8a5a32"/><rect y="172" width="400" height="7" fill="#6b4423"/><rect x="290" y="148" width="44" height="26" fill="#1b1b1b"/><rect x="296" y="140" width="32" height="10" fill="#1b1b1b"/><rect x="300" y="154" width="24" height="12" fill="#4fd394"/>']
 };
 const SPR=[".....KKKKKK.....","...KKHHHHHHKK...","..KHHHHHHHHHHK..",".KHHHHHHHHHHHHK.",".KHHhHHHHHHhHHK.",".KHhSSHHHHSShHK.",".KHSSSSSSSSSSHK.",
 "","","","","","",
@@ -711,7 +794,7 @@ function renderPick(){
   $('#tpick').hidden=false;$('#tplay').hidden=true;
   const tk=S.tk||{},n=SCN.filter(x=>tk[x.id]).length;
   $('#ttitle').textContent=n?`會話遊戲：已經走過 ${n} / ${SCN.length} 個場景`:'會話遊戲：到日本走一趟';
-  $('#scs').innerHTML=SCN.map(x=>`<button class="sc" data-sc="${x.id}"><svg viewBox="0 0 400 240" aria-hidden="true" shape-rendering="crispEdges">${draw(x,'n')}</svg><div><b>${x.name}</b><span class="stars">${tk[x.id]?'★'.repeat(tk[x.id])+'☆'.repeat(3-tk[x.id]):''}</span> <span class="muted">${x.steps.length} 段對話・跟${x.who}說話</span></div></button>`).join('');
+  $('#scs').innerHTML=[1,2,3].map(lv=>`<h3 class="lvh">${LVN[lv]}<small>${['','旅行必備的基本對話','句子變長、要聽懂更多內容','口語、敬語和更自然的說法'][lv]}</small></h3>`+SCN.filter(x=>(x.lv||1)===lv).map(x=>`<button class="sc" data-sc="${x.id}"><svg viewBox="0 0 400 240" aria-hidden="true" shape-rendering="crispEdges">${draw(x,'n')}</svg><div><b>${x.name}</b><span class="stars">${tk[x.id]?'★'.repeat(tk[x.id])+'☆'.repeat(3-tk[x.id]):''}</span> <span class="muted">${x.steps.length} 段對話・跟${x.who}說話</span></div></button>`).join('')).join('');
   segs();
 }
 function renderPlay(){
@@ -757,7 +840,7 @@ let sy=null,pt=0,busy=false,again=false,lastSync=0,syErr='';
 try{sy=JSON.parse(localStorage.getItem(SY)||'null')}catch(e){}
 const gh=(path,opt={})=>fetch('https://api.github.com'+path,{...opt,headers:{Authorization:'Bearer '+sy.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}}).then(async res=>{if(!res.ok){const e=new Error('http');e.code=res.status;throw e}return res.json()});
 const keep=x=>x.name||x.url||(x.lyr||'').trim();
-const pack=()=>JSON.stringify({ver:1,lib:S.lib.filter(keep),del:S.del||{},st:S.st,log:S.log,v:S.v,cw:S.cw,songs:S.songs,tk:S.tk||{}});
+const pack=()=>JSON.stringify({ver:1,lib:S.lib.filter(keep),del:S.del||{},st:S.st,log:S.log,v:S.v,cw:S.cw,songs:S.songs,tk:S.tk||{},gr:S.gr||{}});
 function merge(R){
   if(!R)return;
   const del={...(S.del||{})};for(const k in R.del||{})del[k]=Math.max(R.del[k],del[k]||0);S.del=del;
@@ -771,7 +854,7 @@ function merge(R){
   mx(S.log,R.log,(a,b)=>({n:Math.max(a.n,b.n),c:Math.max(a.c,b.c)}));
   mx(S.v,R.v,(a,b)=>((b.t||b.due||0)>(a.t||a.due||0)?b:a));
   mx(S.songs,R.songs,(a,b)=>Math.max(a,b));
-  S.tk=S.tk||{};mx(S.tk,R.tk,(a,b)=>Math.max(a,b));
+  S.tk=S.tk||{};mx(S.tk,R.tk,(a,b)=>Math.max(a,b));S.gr=S.gr||{};mx(S.gr,R.gr,(a,b)=>Math.max(a,b));
   const ids=new Set(S.cw.map(x=>x.id));for(const x of R.cw||[])if(!ids.has(x.id))S.cw.push(x);
 }
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'剛剛':m<60?m+' 分鐘前':new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
@@ -812,6 +895,36 @@ $('#sy-off').addEventListener('click',()=>{if(!offArm){offArm=true;$('#sy-off').
 document.addEventListener('visibilitychange',()=>{if(sy?.gist)sync()});
 setInterval(()=>{if(!document.hidden&&sy?.gist)sync()},60000);
 setInterval(()=>{if(sy?.gist&&!busy)renderSync()},30000);
+
+const GQ={1:[['わたし＿学生です。',['は','を','に'],'「は」標示主題：我是學生。'],['水＿飲みます。',['を','が','で'],'「を」標示動作的對象：喝水。'],['駅＿行きます。',['に','を','が'],'「に」表示目的地（也可以用「へ」）：去車站。'],['コンビニ＿パンを買いました。',['で','に','を'],'「で」表示動作發生的地點：在便利商店買。'],['友だち＿映画を見ます。',['と','を','は'],'「と」表示「和誰一起」。'],['これは私＿本です。',['の','が','に'],'「の」表示所屬：我的書。'],['猫＿好きです。',['が','を','で'],'「好き」前面用「が」：喜歡貓。'],['七時＿起きます。',['に','で','を'],'具體時間點用「に」：七點起床。'],['バス＿学校に行きます。',['で','を','と'],'「で」也表示交通工具、手段：搭公車去。'],['日本語＿少しわかります。',['が','を','で'],'「わかる」前面用「が」：懂一點日文。']],
+2:[['ちょっと待っ＿ください。',['て','た','で'],'「〜てください」＝請〜。待つ → 待って。'],['ここで写真を撮っ＿もいいですか。',['て','た','に'],'「〜てもいいですか」＝可以〜嗎？'],['日本に行っ＿ことがあります。',['た','て','る'],'「〜たことがある」＝曾經〜過。'],['ここでタバコを吸わ＿でください。',['ない','なく','ず'],'「〜ないでください」＝請不要〜。'],['明日は雨が降る＿しれません。',['かも','から','まで'],'「〜かもしれません」＝也許會〜。'],['日本語が話せる＿になりたいです。',['よう','そう','こと'],'「〜ようになる」＝變得能夠〜。'],['このラーメン、おいし＿ですね。（看起來）',['そう','よう','らしい'],'「看起來好吃」：い形容詞去掉い＋そう。'],['宿題をし＿から、遊びに行きます。',['て','た','ない'],'「〜てから」＝做完〜之後再…'],['もっと練習し＿ほうがいいですよ。',['た','て','る'],'「〜たほうがいい」＝最好〜（給建議）。'],['雨なので、今日は行か＿ことにしました。',['ない','なく','ず'],'「〜ないことにする」＝決定不〜。']],
+3:[['少々お待ち＿。（店員對客人）',['ください','くれ','なさい'],'「お待ちください」是服務業的標準說法。'],['明日、そちらに＿。（謙讓語：去）',['伺います','いらっしゃいます','行かれます'],'「伺う」是「行く・聞く」的謙讓語，用在自己身上。'],['社長は会議室に＿。（尊敬語：在）',['いらっしゃいます','おります','参ります'],'「いらっしゃる」是「いる」的尊敬語，用在對方身上。'],['資料を＿。（謙讓語：看）',['拝見します','ご覧になります','見られます'],'「拝見する」是「見る」的謙讓語。'],['駅に着い＿、電話してください。',['たら','ても','のに'],'「〜たら」＝〜之後／如果〜就。'],['一生懸命勉強した＿、合格できなかった。',['のに','ので','から'],'「〜のに」表示出乎意料或遺憾：明明很努力卻…'],['雨が降っ＿、試合は行われます。',['ても','たら','ので'],'「〜ても」＝即使〜也。'],['この映画は見れば見る＿面白い。',['ほど','だけ','まで'],'「〜ば〜ほど」＝越〜越〜。'],['もう出発したから、そろそろ着く＿だ。',['はず','わけ','もの'],'「〜はずだ」＝照理說應該〜。'],['忙しい＿、手伝ってくれてありがとう。',['のに','ので','ても'],'「〜のに」也能表示「明明〜還…」的感謝。']]};
+function gStart(lv){S.gl=lv;S.gq={lv,i:0,ok:0,ord:shuf(GQ[lv].map((_,k)=>k)),opt:null,picked:[],miss:false,done:false};gOpt();save();renderGrammar()}
+function gOpt(){const G=S.gq;const q=GQ[G.lv][G.ord[G.i]];if(q)G.opt=shuf([0,1,2]);G.picked=[];G.miss=false;G.done=false}
+function renderGrammar(){
+  if(!S.gq||S.gq.lv!==(S.gl||1))return gStart(S.gl||1);
+  const G=S.gq,L=GQ[G.lv],best=(S.gr||{})[G.lv];
+  $('#gbest').textContent=best?'最佳 '+'★'.repeat(best)+'☆'.repeat(3-best):'';
+  $('#gtitle').textContent='文法挑戰：'+{1:'入門・助詞',2:'初級・動詞變化',3:'中級・敬語與語氣'}[G.lv];
+  if(G.i>=L.length){const st=G.ok>=9?3:G.ok>=6?2:1;
+    $('#gprog').textContent='完成';$('#gq').innerHTML=`<span style="color:var(--red);letter-spacing:6px">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span><small>${L.length} 題裡一次答對 ${G.ok} 題</small>`;
+    $('#gopts').innerHTML=`<button data-g="again" style="grid-column:1/-1;font-size:18px">再挑戰一次</button>${G.lv<3?`<button data-g="up" class="good2" style="grid-column:1/-1;font-size:18px">挑戰下一個難度</button>`:''}`;$('#gfb').innerHTML='';segs();return}
+  const q=L[G.ord[G.i]],[pre,post]=q[0].split('＿'),m=post.match(/^(.*?)(（.*）)?$/);
+  $('#gprog').textContent=`第 ${G.i+1} / ${L.length} 題`;
+  $('#gq').innerHTML=`${pre}<u>${G.done?q[1][0]:'？'}</u>${m[1]}${m[2]?`<small>${m[2].slice(1,-1)}</small>`:''}`;
+  $('#gopts').innerHTML=G.opt.map(k=>{const st=G.picked.includes(k)?(k===0?'good':'bad'):'';return`<button data-k="${k}" class="${st}"${G.done||st?' disabled':''}>${q[1][k]}</button>`}).join('');
+  const last=G.picked[G.picked.length-1];
+  $('#gfb').innerHTML=last==null?'<span class="muted">選出空格裡該放的字</span>':last===0?`<b class="g">答對了！<span class="exp">${q[2]}</span></b><button id="gnx">下一題 ↵</button>`:`<b class="b">不是「${q[1][last]}」喔，再想想。</b>`;
+  segs();
+}
+$('#g-lv').addEventListener('click',e=>{const x=e.target.closest('button')?.dataset.x;if(x)gStart(+x)});
+$('#v-grammar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!S.gq)return;const G=S.gq;
+  if(b.dataset.k!=null){const k=+b.dataset.k,q=GQ[G.lv][G.ord[G.i]];G.picked.push(k);const d=today(),lg=S.log[d]||(S.log[d]={n:0,c:0});if(G.picked.length===1){lg.n++;if(k===0)lg.c++}
+    if(k===0){G.done=true;if(!G.miss)G.ok++;say(q[0].replace('＿',q[1][0]).replace(/（.*）/,''));if(G.i===GQ[G.lv].length-1){}}else G.miss=true;save();renderGrammar();return}
+  if(b.id==='gnx'){G.i++;if(G.i>=GQ[G.lv].length){const st=G.ok>=9?3:G.ok>=6?2:1;S.gr=S.gr||{};S.gr[G.lv]=Math.max(S.gr[G.lv]||0,st)}else gOpt();save();renderGrammar()}
+  else if(b.dataset.g==='again')gStart(G.lv);else if(b.dataset.g==='up')gStart(G.lv+1);
+});
+addEventListener('keydown',e=>{if(S.view==='grammar'&&e.key==='Enter'&&$('#gnx')){e.preventDefault();$('#gnx').click()}});
 addEventListener('hashchange',show);
 
 function start(d){
