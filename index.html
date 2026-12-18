@@ -135,6 +135,7 @@ textarea,.wf input{font-family:inherit;font-size:16px;width:100%;border-radius:1
 .fbtn:focus-within{outline:3px solid var(--red)}
 audio{width:100%}
 .row2{display:flex;flex-wrap:wrap;gap:8px}.row2 button{font-size:15px}
+.ppb{min-height:52px;background:var(--ind);border-color:var(--ind);color:#fff;font-weight:700;font-size:17px;touch-action:manipulation}.ppb:disabled{opacity:.45}
 .mkbig{min-height:64px;background:var(--red);border-color:var(--red);color:#fff;font-weight:700;font-size:17px;line-height:1.4;text-align:center;touch-action:manipulation}.mkbig:disabled{background:var(--ok);border-color:var(--ok);opacity:1}.mkbig small{display:block;font-size:15px;font-weight:400}
 .adj{align-items:center}.adj[hidden],.mkbig[hidden]{display:none}.adj span{flex-basis:100%;font-size:14px}
 #loop.on{background:var(--red);border-color:var(--red);color:#fff}
@@ -374,6 +375,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
           <div class="ytw" id="ytw" hidden><div id="yt"></div></div>
           <audio id="au" controls hidden></audio>
           <div class="seg" id="spd"><button data-x="0.5">0.5 倍速</button><button data-x="0.75">0.75 倍速</button><button data-x="1">正常速度</button></div>
+          <button id="pp" class="ppb" disabled>▶ 播放（空白鍵）</button>
           <button id="mark" class="mkbig"></button>
           <div class="row2"><button id="undo">退回上一句</button><button id="loop">重複目前這一行</button><button id="clr">全部重新標</button></div>
           <div class="row2 adj" id="adj"><span id="adjl" class="muted"></span><button data-j="l" data-n="-0.5">這句提早 0.5 秒</button><button data-j="l" data-n="0.5">這句延後 0.5 秒</button><button data-j="a" data-n="-0.5">整首提早 0.5 秒</button><button data-j="a" data-n="0.5">整首延後 0.5 秒</button></div>
@@ -708,7 +710,7 @@ function remap(ts,a,b){const A=a.split('\n'),B=b.split('\n'),o={};let h=0,t=0;
   const same=A.length===B.length;for(const k in ts){const i=+k;if(i<h||same)o[i]=ts[k];else if(i>=A.length-t)o[i+B.length-A.length]=ts[k]}return o}
 $('#lyr').addEventListener('input',()=>{if($('#lyr').value.trim())C().ts=remap(C().ts,C().lyr,$('#lyr').value);C().lyr=$('#lyr').value;C().u=Date.now();save();renderLyr()});
 let src='',yt=null,ytP=null,delArm=false;
-const P={has:()=>!!src,t:()=>src==='yt'?(yt?.getCurrentTime?.()||0):au.currentTime,seek:t=>{if(src==='yt')yt.seekTo(t,true);else au.currentTime=t},play:()=>{if(src==='yt')yt.playVideo();else au.play().catch(()=>{})},rate:r=>{if(src==='yt')yt.setPlaybackRate(r);else au.playbackRate=r}};
+const P={has:()=>!!src,t:()=>src==='yt'?(yt?.getCurrentTime?.()||0):au.currentTime,seek:t=>{if(src==='yt')yt.seekTo(t,true);else au.currentTime=t},play:()=>{if(src==='yt')yt.playVideo();else au.play().catch(()=>{})},pause:()=>{if(src==='yt')yt?.pauseVideo?.();else au.pause()},on:()=>src==='yt'?[1,3].includes(yt?.getPlayerState?.()):!!src&&!au.paused,rate:r=>{if(src==='yt')yt.setPlaybackRate(r);else au.playbackRate=r}};
 const msg=t=>$('#aname').textContent=t;
 const vid=u=>(u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/)||u.trim().match(/^([\w-]{11})$/)||[])[1];
 function ytApi(){return ytP||(ytP=new Promise((ok,no)=>{if(window.YT?.Player)return ok();window.onYouTubeIframeAPIReady=ok;const x=document.createElement('script');x.src='https://www.youtube.com/iframe_api';x.onerror=no;document.head.append(x);setTimeout(no,8000)}))}
@@ -741,6 +743,14 @@ $('#adj').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   else{const m=marked(),x=m.indexOf(act),lo=x>0?T[m[x-1]]+.1:0,hi=x<m.length-1?T[m[x+1]]-.1:Infinity;T[act]=Math.min(hi,Math.max(lo,T[act]+d))}
   const a=act;touch();if(a>=0&&P.has()){P.seek(T[a]);P.play()}});
 $('#mark').addEventListener('click',mark);
+function renderPP(){const b=$('#pp'),on=P.on();b.disabled=!P.has();b.textContent=on?'❚❚ 暫停（空白鍵）':'▶ 播放（空白鍵）'}
+function toggle(){if(!P.has()||(src==='yt'&&!yt?.getPlayerState))return;P.on()?P.pause():P.play();setTimeout(renderPP,150)}
+$('#pp').addEventListener('click',toggle);
+setInterval(()=>{if(S.view==='songs')renderPP()},300);
+// Space always means pause/play here, even right after a button was clicked; typing in a field is left alone.
+const spaceKey=e=>S.view==='songs'&&e.code==='Space'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&P.has()&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+addEventListener('keydown',e=>{if(spaceKey(e)){e.preventDefault();if(!e.repeat)toggle()}});
+addEventListener('keyup',e=>{if(spaceKey(e))e.preventDefault()});
 addEventListener('keydown',e=>{if(S.view==='songs'&&(e.key==='m'||e.key==='M')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();mark()}});
 const loopBtn=()=>{$('#loop').classList.toggle('on',loopL>=0);$('#loop').textContent=loopL>=0?'停止重複':'重複目前這一行'};
 $('#loop').addEventListener('click',()=>{if(loopL>=0)loopL=-1;else if(act>=0&&P.has()){loopL=act;P.seek(C().ts[act]);P.play()}else $('#lstat').textContent='先播放並標記時間，才能重複某一行。';loopBtn()});
