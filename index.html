@@ -514,9 +514,20 @@ const save=()=>{saveLocal();if(sy?.gist){clearTimeout(pt);pt=setTimeout(sync,400
 const say=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
 const KJ=/[\u4e00-\u9fff\u3005]/,h2=t=>t.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
 let TK=null,tkP=null,fuErr=false;const FC=new Map();
+// kuromoji mangles "https://" in dicPath and hangs on a failed download, so fetch and check every file first.
+async function buildTK(){
+  const N=['base','check','tid','tid_pos','tid_map','cc','unk','unk_pos','unk_map','unk_char','unk_compat','unk_invoke'].map(n=>n+'.dat.gz'),U={};
+  const open0=XMLHttpRequest.prototype.open;
+  try{
+    await Promise.all(N.map(async n=>{const res=await fetch('https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/'+n);if(!res.ok)throw new Error('dict '+res.status);
+      const b=await res.arrayBuffer(),h=new Uint8Array(b,0,2);if(h[0]!==0x1f||h[1]!==0x8b)throw new Error('dict format');U[n]=URL.createObjectURL(new Blob([b]))}));
+    XMLHttpRequest.prototype.open=function(m,u,...a){const n=String(u).split('/').pop();return open0.call(this,m,U[n]||u,...a)};
+    return await new Promise((ok,no)=>kuromoji.builder({dicPath:'dict/'}).build((e,t)=>e||!t?no(e||new Error('dict build')):ok(t)));
+  }finally{XMLHttpRequest.prototype.open=open0;Object.values(U).forEach(u=>URL.revokeObjectURL(u))}
+}
 function loadTK(){if(tkP||TK)return tkP;fuErr=false;renderFuBtn();
   tkP=new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/build/kuromoji.js';x.onerror=no;
-    x.onload=()=>kuromoji.builder({dicPath:'https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/'}).build((e,t)=>e?no(e):(TK=t,ok()));document.head.append(x);setTimeout(()=>no('timeout'),90000)})
+    x.onload=()=>buildTK().then(t=>{TK=t;ok()},no);document.head.append(x);setTimeout(()=>no('timeout'),90000)})
   .then(()=>{FC.clear();renderFuBtn();refu()},()=>{tkP=null;if(!TK){fuErr=true;renderFuBtn()}});return tkP}
 const toks=t=>{let x=FC.get(t);if(!x){x=TK.tokenize(t);FC.set(t,x)}return x};
 function rubyTok(sf,rd){rd=h2(rd);const a=[...sf],b=[...rd];let i=0,j=0;
