@@ -135,6 +135,8 @@ textarea,.wf input{font-family:inherit;font-size:16px;width:100%;border-radius:1
 .fbtn:focus-within{outline:3px solid var(--red)}
 audio{width:100%}
 .row2{display:flex;flex-wrap:wrap;gap:8px}.row2 button{font-size:15px}
+.mkbig{min-height:64px;background:var(--red);border-color:var(--red);color:#fff;font-weight:700;font-size:17px;line-height:1.4;text-align:center;touch-action:manipulation}.mkbig:disabled{background:var(--ok);border-color:var(--ok);opacity:1}.mkbig small{display:block;font-size:15px;font-weight:400}
+.adj{align-items:center}.adj[hidden],.mkbig[hidden]{display:none}.adj span{flex-basis:100%;font-size:14px}
 #loop.on{background:var(--red);border-color:var(--red);color:#fff}
 .lout p.on{background:color-mix(in srgb,var(--red) 16%,transparent)}
 .tm{font-style:normal;font-size:13px;color:var(--mute);margin-right:8px}
@@ -362,7 +364,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
           <li>在上面的歌單按「在這裡練這首」，或按「新增歌曲」。</li>
           <li>貼上這首歌的 YouTube 網址，按「載入影片」。</li>
           <li>打開「編輯歌詞」，貼上歌詞（自己從歌詞網站複製）。</li>
-          <li>播放時，每唱到新的一行就按「標記」。之後點任一行就從那裡開始播，也能重複同一行、放慢速度。</li>
+          <li>第一次要對時間：從頭播放，每唱到下一句就按一次紅色大按鈕，整首聽一遍就標完了。之後歌詞會自己跟著走，點任一行就從那裡播。</li>
         </ol>
         <div class="player">
           <div class="row2"><select id="sel" aria-label="我的歌曲"></select><button id="snew">新增歌曲</button><button id="sdel">刪除</button></div>
@@ -372,9 +374,12 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
           <div class="ytw" id="ytw" hidden><div id="yt"></div></div>
           <audio id="au" controls hidden></audio>
           <div class="seg" id="spd"><button data-x="0.5">0.5 倍速</button><button data-x="0.75">0.75 倍速</button><button data-x="1">正常速度</button></div>
-          <div class="row2"><button id="mark">標記下一行開始 <kbd>M</kbd></button><button id="loop">重複目前這一行</button><button id="clr">清除時間標記</button></div>
+          <button id="mark" class="mkbig"></button>
+          <div class="row2"><button id="undo">退回上一句</button><button id="loop">重複目前這一行</button><button id="clr">全部重新標</button></div>
+          <div class="row2 adj" id="adj"><span id="adjl" class="muted"></span><button data-j="l" data-n="-0.5">這句提早 0.5 秒</button><button data-j="l" data-n="0.5">這句延後 0.5 秒</button><button data-j="a" data-n="-0.5">整首提早 0.5 秒</button><button data-j="a" data-n="0.5">整首延後 0.5 秒</button></div>
+          <p id="mkst" class="muted" role="status" style="margin:0;font-size:15px"></p>
         </div>
-        <p class="muted tip" style="margin:0 0 10px"><span class="kn">藍色</span>是你在假名測驗裡已經答對的假名，<span class="uk">紅底線</span>是還不熟的。沒有標記時間的行，點了會用語音念出來。</p>
+        <p class="muted tip" style="margin:0 0 10px"><span class="kn">藍色</span>是你在假名測驗裡已經答對的假名，<span class="uk">紅底線</span>是還不熟的。還沒標時間的行，點了會用語音念出來。</p>
         <p id="sy-hint" class="muted tip"></p>
         <p id="lstat" class="muted tip"></p>
         <div id="lout" class="lout"></div>
@@ -674,7 +679,15 @@ const au=$('#au');let act=-1,loopL=-1,url='';
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const marked=()=>Object.keys(C().ts).map(Number).filter(i=>C().ts[i]!=null).sort((a,b)=>a-b);
 const endOf=i=>{const m=marked().filter(j=>C().ts[j]>C().ts[i]);return m.length?Math.min(...m.map(j=>C().ts[j])):Infinity};
-function hl(){$$('#lout p').forEach(p=>p.classList.toggle('on',+p.dataset.l===act))}
+function hl(){$$('#lout p').forEach(p=>p.classList.toggle('on',+p.dataset.l===act));renderAdj()}
+const nextLine=()=>{const L=(C().lyr||'').split('\n'),m=marked();let i=(m.length?m[m.length-1]:-1)+1;while(i<L.length&&!L[i].trim())i++;return i<L.length?i:-1};
+function renderAdj(){const on=act>=0&&C().ts[act]!=null,any=marked().length>0;$('#adj').hidden=!any;if(!any)return;
+  $('#adjl').textContent=on?`微調時間（目前這句 ${C().ts[act].toFixed(1)} 秒）`:'微調時間（點一行歌詞，就能單獨調那一句）';$$('#adj [data-j="l"]').forEach(b=>b.disabled=!on)}
+let mkT=0;const mkMsg=t=>{$('#mkst').textContent=t;clearTimeout(mkT);mkT=setTimeout(renderMark,6000)};
+function renderMark(){const L=(C().lyr||'').split('\n'),tot=L.filter(l=>l.trim()).length,n=marked().length,i=nextLine(),b=$('#mark');
+  b.hidden=!tot;$('#undo').disabled=$('#clr').disabled=!n;
+  b.disabled=i<0;b.innerHTML=i<0?'整首都標好了 ✓':`唱到這句就按：「${esc(L[i])}」<small>第 ${n+1} / ${tot} 句（鍵盤按 M 也可以）</small>`;
+  $('#mkst').textContent=!tot?'':i<0?'播放時歌詞會自己跟著走。覺得快或慢，用上面的微調按鈕調整。':n?`目前只標到第 ${n} 句，後面還沒有時間，所以歌詞不會跟著走。點最後標好的那一句，就能從那裡接著標。`:'這首還沒對時間。從頭播放，唱到哪一句就按一次紅色按鈕。';renderAdj()}
 function renderSongs(){
   const st=id=>S.songs[id]||0,done=SONGS.filter(x=>st(x[0])===2).length,doing=SONGS.filter(x=>st(x[0])===1).length;
   $('#stitle').textContent=done?`已經唱會 ${done} 首，${doing} 首練習中`:doing?`${doing} 首練習中，唱會第一首就快了`:'用歌學日文：先從一首慢歌開始';
@@ -686,11 +699,14 @@ const known=c=>{const n=c.charCodeAt(0),k=n>=0x30a1?'k':'h',h=k==='k'?String.fro
 function renderLyr(){
   const L=(C().lyr||'').split('\n');let n=0,k=0;const col=str=>[...str].map(c=>{if(!isK(c))return esc(c);n++;const y=known(c);if(y)k++;return`<span class="${y?'kn':'uk'}">${c}</span>`}).join('');
   $('#lout').innerHTML=C().lyr.trim()?L.map((l,i)=>`<p data-l="${i}">${C().ts[i]!=null?`<i class="tm">${fmt(C().ts[i])}</i>`:''}${fu(l,col)||'&nbsp;'}</p>`).join(''):'';
-  hl();
+  hl();renderMark();
   $('#lstat').textContent=n?`這段歌詞有 ${n} 個假名，你已經認得 ${k} 個（${Math.round(k/n*100)}%）。${k/n<.5?'先去「假名測驗」多練幾輪，這個比例會一直往上升。':'很棒，可以試著跟著念念看。'}`:'';
 }
 $('#stages').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;const id=b.dataset.s;S.songs[id]=((S.songs[id]||0)+1)%3;save();renderSongs()});
-$('#lyr').addEventListener('input',()=>{C().lyr=$('#lyr').value;C().u=Date.now();save();renderLyr()});
+function remap(ts,a,b){const A=a.split('\n'),B=b.split('\n'),o={};let h=0,t=0;
+  while(h<A.length&&h<B.length&&A[h]===B[h])h++;while(t<A.length-h&&t<B.length-h&&A[A.length-1-t]===B[B.length-1-t])t++;
+  const same=A.length===B.length;for(const k in ts){const i=+k;if(i<h||same)o[i]=ts[k];else if(i>=A.length-t)o[i+B.length-A.length]=ts[k]}return o}
+$('#lyr').addEventListener('input',()=>{if($('#lyr').value.trim())C().ts=remap(C().ts,C().lyr,$('#lyr').value);C().lyr=$('#lyr').value;C().u=Date.now();save();renderLyr()});
 let src='',yt=null,ytP=null,delArm=false;
 const P={has:()=>!!src,t:()=>src==='yt'?(yt?.getCurrentTime?.()||0):au.currentTime,seek:t=>{if(src==='yt')yt.seekTo(t,true);else au.currentTime=t},play:()=>{if(src==='yt')yt.playVideo();else au.play().catch(()=>{})},rate:r=>{if(src==='yt')yt.setPlaybackRate(r);else au.playbackRate=r}};
 const msg=t=>$('#aname').textContent=t;
@@ -711,17 +727,26 @@ $('#af').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if
 function tick(){const t=P.t(),T=C().ts;
   if(loopL>=0&&T[loopL]!=null&&t>=endOf(loopL)-.05){P.seek(T[loopL]);return}
   let a=-1,b=-1;for(const i of marked())if(T[i]<=t&&T[i]>=b){b=T[i];a=i}
+  if(a>=0&&nextLine()>=0&&endOf(a)===Infinity&&t-b>10)a=-1;
   if(a!==act){act=a;hl();const p=$(`#lout p[data-l="${a}"]`),o=$('#lout');if(p)o.scrollTop=p.offsetTop-o.clientHeight/3}}
 au.addEventListener('timeupdate',()=>{if(src==='au')tick()});
-function mark(){if(!P.has()){msg('請先載入 YouTube 影片或選擇音樂檔。');return}
-  const L=C().lyr.split('\n'),m=marked(),last=m.length?m[m.length-1]:-1;let i=last+1;while(i<L.length&&!L[i].trim())i++;
-  if(i>=L.length){$('#lstat').textContent=L.join('').trim()?'每一行都標記好了，點任一行就能從那裡開始播。':'先打開「編輯歌詞」貼上歌詞。';return}
-  C().ts[i]=Math.max(0,P.t()-.3);C().u=Date.now();save();act=i;renderLyr()}
+const touch=()=>{C().u=Date.now();save();renderLyr()};
+function mark(){if(!P.has()){mkMsg('請先載入 YouTube 影片或選擇音樂檔。');return}
+  const i=nextLine();if(i<0)return;const m=marked(),t=Math.max(0,P.t()-.3*(+S.spd||1));
+  if(m.length&&t<=C().ts[m[m.length-1]]){mkMsg('現在播放的位置比上一句還早。請點最後標好的那一句接著標，或按「全部重新標」從頭來。');return}
+  C().ts[i]=t;act=i;touch();const p=$(`#lout p[data-l="${i}"]`),o=$('#lout');if(p)o.scrollTop=p.offsetTop-o.clientHeight/3}
+$('#undo').addEventListener('click',()=>{const m=marked();if(!m.length)return;const k=m[m.length-1],t=C().ts[k];delete C().ts[k];loopL=-1;loopBtn();act=m.length>1?m[m.length-2]:-1;touch();if(P.has())P.seek(Math.max(0,t-3))});
+$('#adj').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=+b.dataset.n,T=C().ts;
+  if(b.dataset.j==='a')for(const i of marked())T[i]=Math.max(0,T[i]+d);
+  else{const m=marked(),x=m.indexOf(act),lo=x>0?T[m[x-1]]+.1:0,hi=x<m.length-1?T[m[x+1]]-.1:Infinity;T[act]=Math.min(hi,Math.max(lo,T[act]+d))}
+  const a=act;touch();if(a>=0&&P.has()){P.seek(T[a]);P.play()}});
 $('#mark').addEventListener('click',mark);
 addEventListener('keydown',e=>{if(S.view==='songs'&&(e.key==='m'||e.key==='M')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();mark()}});
 const loopBtn=()=>{$('#loop').classList.toggle('on',loopL>=0);$('#loop').textContent=loopL>=0?'停止重複':'重複目前這一行'};
 $('#loop').addEventListener('click',()=>{if(loopL>=0)loopL=-1;else if(act>=0&&P.has()){loopL=act;P.seek(C().ts[act]);P.play()}else $('#lstat').textContent='先播放並標記時間，才能重複某一行。';loopBtn()});
-$('#clr').addEventListener('click',()=>{C().ts={};C().u=Date.now();loopL=-1;act=-1;loopBtn();save();renderLyr()});
+let clrArm=0;
+$('#clr').addEventListener('click',()=>{if(!clrArm){$('#clr').textContent='確定清掉全部時間？';clrArm=setTimeout(()=>{clrArm=0;$('#clr').textContent='全部重新標'},4000);return}
+  clearTimeout(clrArm);clrArm=0;$('#clr').textContent='全部重新標';if(P.has())P.seek(0);C().ts={};C().u=Date.now();loopL=-1;act=-1;loopBtn();save();renderLyr()});
 $('#spd').addEventListener('click',e=>{const x=e.target.closest('button')?.dataset.x;if(!x)return;S.spd=x;if(P.has())P.rate(+x);save();$$('#spd button').forEach(b=>b.classList.toggle('on',b.dataset.x===x))});
 $('#lout').addEventListener('click',e=>{const p=e.target.closest('p[data-l]');if(!p||String(getSelection()).trim())return;const i=+p.dataset.l;
   if(P.has()&&C().ts[i]!=null){if(loopL>=0)loopL=i;P.seek(C().ts[i]);P.play();act=i;hl()}else say(C().lyr.split('\n')[i])});
