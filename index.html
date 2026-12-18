@@ -136,6 +136,12 @@ textarea,.wf input{font-family:inherit;font-size:16px;width:100%;border-radius:1
 audio{width:100%}
 .row2{display:flex;flex-wrap:wrap;gap:8px}.row2 button{font-size:15px}
 .ppb{min-height:52px;background:var(--ind);border-color:var(--ind);color:#fff;font-weight:700;font-size:17px;touch-action:manipulation}.ppb:disabled{opacity:.45}
+.mean2{border:2px solid var(--ind);border-radius:14px;padding:12px 14px;margin-bottom:10px;min-height:132px;max-height:340px;overflow:auto}
+.mean2 .ml{font:600 22px/1.8 "Klee One","Zen Kaku Gothic New",serif}.mean2 .mz{font-size:17px;font-weight:700;color:var(--red);margin:2px 0 8px}.mean2 .mz a{font-weight:400;font-size:15px}
+.ws{display:flex;flex-wrap:wrap;gap:8px}.wd{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.wd button{border:0;border-radius:0;background:none;text-align:start;padding:6px 12px;min-height:44px;font-size:15px;line-height:1.4}.wd b{font-size:18px}.wd .y{color:var(--blue);margin-left:6px;font-size:14px}.wd .z{display:block}
+.wd .ad{border-left:1.5px solid var(--line);font-size:18px;min-width:44px;text-align:center;color:var(--blue)}.wd.gm{border-style:dashed}.wd.gm b{font-size:16px;font-weight:400}.wd.gm .z{color:var(--mute);font-size:14px}
+.lout .lz{display:block;font-size:15px;line-height:1.5;color:var(--mute)}#tr{width:100%;box-sizing:border-box;font-family:inherit;font-size:16px;line-height:1.6;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px}
 .mkbig{min-height:64px;background:var(--red);border-color:var(--red);color:#fff;font-weight:700;font-size:17px;line-height:1.4;text-align:center;touch-action:manipulation}.mkbig:disabled{background:var(--ok);border-color:var(--ok);opacity:1}.mkbig small{display:block;font-size:15px;font-weight:400}
 .adj{align-items:center}.adj[hidden],.mkbig[hidden]{display:none}.adj span{flex-basis:100%;font-size:14px}
 #loop.on{background:var(--red);border-color:var(--red);color:#fff}
@@ -384,7 +390,9 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
         <p class="muted tip" style="margin:0 0 10px"><span class="kn">藍色</span>是你在假名測驗裡已經答對的假名，<span class="uk">紅底線</span>是還不熟的。還沒標時間的行，點了會用語音念出來。</p>
         <p id="sy-hint" class="muted tip"></p>
         <p id="lstat" class="muted tip"></p>
+        <div id="mean" class="mean2" aria-live="off"></div>
         <div id="lout" class="lout"></div>
+        <details id="ltr"><summary>貼上整首中文翻譯（選填）</summary><p class="muted" style="margin:0 0 8px;font-size:15px">從歌詞網站複製中文翻譯貼進來，每句下面就會出現中文。日文和中文混在一起也可以直接貼，我會自動只留中文。</p><textarea id="tr" rows="6" placeholder="一行一句"></textarea><p id="trst" class="muted" role="status" style="margin:6px 0 0;font-size:15px"></p></details>
         <details id="led"><summary>編輯歌詞</summary><textarea id="lyr" rows="8" placeholder="在這裡貼上歌詞，一行一句"></textarea></details>
       </div>
       <div>
@@ -535,7 +543,7 @@ async function buildTK(){
 function loadTK(){if(tkP||TK)return tkP;fuErr=false;renderFuBtn();
   tkP=new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/build/kuromoji.js';x.onerror=no;
     x.onload=()=>buildTK().then(t=>{TK=t;ok()},no);document.head.append(x);setTimeout(()=>no('timeout'),90000)})
-  .then(()=>{FC.clear();renderFuBtn();refu()},()=>{tkP=null;if(!TK){fuErr=true;renderFuBtn()}});return tkP}
+  .then(()=>{FC.clear();renderFuBtn();refu()},()=>{tkP=null;if(!TK){fuErr=true;renderFuBtn();refu()}});return tkP}
 const toks=t=>{let x=FC.get(t);if(!x){x=TK.tokenize(t);FC.set(t,x)}return x};
 function rubyTok(sf,rd){rd=h2(rd);const a=[...sf],b=[...rd];let i=0,j=0;
   while(i<a.length-1&&i<b.length-1&&!KJ.test(a[i])&&h2(a[i])===b[i])i++;
@@ -681,7 +689,31 @@ const au=$('#au');let act=-1,loopL=-1,url='';
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const marked=()=>Object.keys(C().ts).map(Number).filter(i=>C().ts[i]!=null).sort((a,b)=>a-b);
 const endOf=i=>{const m=marked().filter(j=>C().ts[j]>C().ts[i]);return m.length?Math.min(...m.map(j=>C().ts[j])):Infinity};
-function hl(){$$('#lout p').forEach(p=>p.classList.toggle('on',+p.dataset.l===act));renderAdj()}
+// General Japanese-Chinese word list used to explain a line word by word.
+const unpack=t=>new Map(t.split('|').map(e=>{const i=e.indexOf('=');return[e.slice(0,i),e.slice(i+1)]}));
+const DIC=unpack('ある=有、存在|いる=在、有（人或動物）|する=做|なる=變成、成為|くる=來|来る=來|行く=去|いく=去|くれる=給我、為我做|くださる=給我（敬語）|あげる=給|もらう=得到、收到|やる=做；給|できる=會、能夠|せる=讓、使|れる=被；能夠|られる=被；能夠|てる=正在～（＝ている）|しまう=～完了、不小心～了|おく=放；先～好|置く=放、擺|みる=看；試著～|見る=看|見える=看得見|見せる=給人看|見つける=找到、發現|見つかる=被找到|見つめる=凝視|見上げる=抬頭看|聞く=聽；問|聴く=聽|聞こえる=聽得見|言う=說|いう=說；叫做|言える=能說出口|話す=說話|語る=訴說|叫ぶ=呼喊|呼ぶ=呼喚、叫|歌う=唱歌|笑う=笑|泣く=哭|怒る=生氣|思う=想、覺得|想う=思念|考える=思考|知る=知道|わかる=懂、明白|分かる=懂、明白|覚える=記住|忘れる=忘記|忘れられる=能忘記；被忘記|思い出す=想起來|信じる=相信|願う=祈願、希望|祈る=祈禱|愛す=愛|愛する=愛|恋する=戀愛|好む=喜歡|嫌う=討厭|会う=見面|出会う=相遇|逢う=相逢|別れる=分手、離別|離れる=離開、分離|離す=放開|去る=離去|帰る=回去、回家|帰れる=能回去|戻る=回來、返回|戻す=放回、還原|進む=前進|歩く=走路|走る=跑|駆ける=奔跑|駆け回る=到處奔跑|飛ぶ=飛|跳ぶ=跳|踊る=跳舞|遊ぶ=玩耍|はしゃぐ=歡鬧、興高采烈|弾む=彈跳；雀躍|休む=休息|眠る=睡著|寝る=睡覺|起きる=起床；發生|目覚める=醒來|生きる=活著|死ぬ=死|生まれる=出生、誕生|消える=消失|消す=關掉、抹去|残る=留下、殘留|残す=留下|失う=失去|無くす=弄丟|なくす=弄丟、失去|落ちる=掉落|落とす=弄掉|降る=下（雨、雪）|降りる=下來、降下|上がる=上升|昇る=升起|沈む=沉沒|咲く=（花）開|散る=凋謝、散落|枯れる=枯萎|揺れる=搖晃|揺らす=搖動|流れる=流動|流す=使流走|溢れる=滿溢|あふれる=滿溢|満ちる=充滿|光る=發光|輝く=閃耀|照らす=照亮|燃える=燃燒|燻る=冒煙、悶燒|晴れる=放晴|曇る=變陰|かげる=變暗、被遮住|陰る=變暗|止む=停止（雨、聲音）|やむ=停止（雨、聲音）|止まる=停下來|とまる=停下來|止める=停止、使停下|待つ=等待|立つ=站立|座る=坐|持つ=拿、擁有|取る=拿、取|掴む=抓住|つかむ=抓住|握る=緊握|繋ぐ=連接、牽（手）|つなぐ=連接、牽（手）|抱く=擁抱；懷有|抱きしめる=緊緊抱住|抱える=抱著、背負|触れる=觸碰|なぞる=描摹、沿著輪廓摸|撫でる=撫摸|払う=拂去；付錢|隠す=隱藏|隠れる=躲藏|守る=守護|救う=拯救|助ける=幫助|慰める=安慰|許す=原諒|傷つく=受傷|傷つける=傷害|壊れる=壞掉|壊す=弄壞|直す=修好|変わる=改變|変える=使改變|始まる=開始|始める=開始做|終わる=結束|終える=結束、做完|続く=持續|続ける=繼續|描く=描繪、畫|書く=寫|読む=讀|教える=教、告訴|習う=學習|学ぶ=學習|数える=數、計算|選ぶ=選擇|探す=尋找|追う=追趕|追いかける=追趕|届く=送達、傳到|届ける=送到、傳達|とどける=送到、傳達|伝える=傳達|伝わる=傳達到|贈る=贈送|送る=送、寄|渡す=交給|受け止める=接住、接受|抜ける=穿過；脫落|越える=越過|超える=超越|切る=切、剪|切り分ける=切開分成幾份|きれる=～得完、完全能～|切れる=斷掉；銳利|蒔く=播種|植える=種植|育つ=成長|開く=打開|開ける=打開|閉じる=閉上|閉める=關上|入る=進入|入れる=放入|出る=出去、出來|出す=拿出|着る=穿|脱ぐ=脫|食べる=吃|飲む=喝|買う=買|使う=使用|作る=製作|古びる=變舊|曲りくねる=彎彎曲曲|曲がりくねる=彎彎曲曲|曲がる=轉彎、彎曲|迷う=迷路、猶豫|違う=不同、不對|足りる=足夠|合う=合適、吻合|似る=相似|似合う=適合、相配|過ぎる=經過；太～|すぎる=太～|求める=追求|叶う=實現|叶える=使實現|夢見る=做夢、夢想|頑張る=加油、努力|諦める=放棄|耐える=忍耐|震える=顫抖|溶ける=融化|染まる=染上|重ねる=重疊、累積|巡る=循環、圍繞|廻る=轉動、循環|回る=轉動|息づく=呼吸、活著|良い=好|よい=好|いい=好|悪い=壞、不好|ない=沒有、不|無い=沒有|淋しい=寂寞|寂しい=寂寞|さびしい=寂寞|悲しい=悲傷|哀しい=悲傷|嬉しい=開心|楽しい=快樂|苦しい=痛苦|苦い=苦的|甘い=甜的|辛い=痛苦；辣|つらい=痛苦、難受|痛い=痛|優しい=溫柔|美しい=美麗|綺麗=漂亮、乾淨|きれい=漂亮、乾淨|可愛い=可愛|愛しい=心愛的|いとしい=心愛的|恋しい=想念、眷戀|懐かしい=懷念|眩しい=耀眼|まぶしい=耀眼|明るい=明亮|暗い=黑暗|白い=白色的|黒い=黑色的|赤い=紅色的|青い=藍色的|蒼い=蒼藍的|深い=深|浅い=淺|高い=高；貴|低い=低|長い=長|短い=短|遠い=遠|近い=近|強い=強|弱い=弱|新しい=新的|古い=舊的|若い=年輕|早い=早|速い=快|遅い=慢、晚|大きい=大|小さい=小|多い=多|少ない=少|暖かい=溫暖|冷たい=冰冷|寒い=寒冷|暑い=炎熱|熱い=燙、熱烈|怖い=可怕|欲しい=想要|ほしい=想要；希望～|凄い=厲害|すごい=厲害|正しい=正確|儚い=短暫虛幻|切ない=心酸、難過|好き=喜歡|すき=喜歡|嫌い=討厭|嫌=不喜歡、不要|大切=重要、珍惜|大事=重要|大丈夫=沒關係、沒問題|鮮明=鮮明、清楚|確か=確實；好像|静か=安靜|自由=自由|素敵=很棒、迷人|幸せ=幸福|永遠=永遠|同じ=同樣的|私=我|わたし=我|僕=我（男性）|ぼく=我（男性）|俺=我（男性、隨興）|君=你|きみ=你|あなた=你|貴方=你|自分=自己|誰=誰|だれ=誰|彼=他|彼女=她；女朋友|人=人|ひと=人|二人=兩個人|みんな=大家|皆=大家|友達=朋友|友だち=朋友|子供=小孩|母=媽媽|父=爸爸|ら=～們|これ=這個|それ=那個|あれ=那個（遠處、彼此都知道的）|どれ=哪個|ここ=這裡|そこ=那裡|あそこ=那邊|どこ=哪裡|この=這個～|その=那個～|あの=那個～|どの=哪個～|こんな=這樣的|そんな=那樣的|あんな=那樣的|どんな=什麼樣的|あんなに=那麼地|こんなに=這麼地|そんなに=那麼地|何=什麼|なに=什麼|なん=什麼|いつ=什麼時候|なぜ=為什麼|どう=怎麼、如何|こう=這樣|そう=那樣；對|夢=夢|心=心|胸=胸口、心中|愛=愛|恋=戀愛|声=聲音|歌=歌|唄=歌|音=聲音|言葉=話語、詞|名前=名字|涙=眼淚|笑顔=笑容|顔=臉|横顔=側臉|目=眼睛|瞳=眼眸|手=手|指=手指|指先=指尖|腕=手臂|肩=肩膀|背=背；身高|背中=背後|足=腳|かかと=腳跟|髪=頭髮|体=身體|身体=身體|息=氣息、呼吸|匂い=氣味、香味|香り=香氣|温もり=溫暖、體溫|傷=傷口|痛み=痛楚|悲しみ=悲傷|苦しみ=痛苦|喜び=喜悅|幸福=幸福|寂しさ=寂寞|優しさ=溫柔|気持ち=心情|想い=心意、思念|思い=想法、心意|思い出=回憶|記憶=記憶|願い=願望|祈り=祈禱|約束=約定|嘘=謊言|うそ=謊言|秘密=祕密|罪=罪|運命=命運|奇跡=奇蹟|魔法=魔法|物語=故事|意味=意思、意義|答え=答案|理由=理由|気=心情、感覺；氣|命=生命|人生=人生|世界=世界|未来=未來|過去=過去|今=現在|いま=現在|現在=現在|昔=從前|今日=今天|明日=明天|昨日=昨天|毎日=每天|日々=每一天、日子|日=日子；太陽|朝=早上|昼=白天、中午|夕暮れ=黃昏|夕焼け=晚霞|夜=夜晚|今夜=今晚|夜明け=黎明|昏=昏暗|時=時候、時間|とき=時候|時間=時間|時代=時代|瞬間=瞬間|季節=季節|春=春天|夏=夏天|秋=秋天|冬=冬天|最後=最後|最初=最初|始まり=開始|終わり=結束|いちばん=最、第一|一番=最、第一|一=一|一つ=一個|ひとつ=一個|二つ=兩個|度=～次|たび=每次～的時候；旅行|旅=旅行|全て=全部、一切|すべて=全部、一切|全部=全部|以上=以上、更多|中=裡面|なか=裡面|上=上面|下=下面|前=前面、以前|後=後面、之後|後ろ=後面|横=旁邊|隣=隔壁、身旁|側=身旁、側邊|そば=旁邊|傍=身旁|まわり=周圍|周り=周圍|向こう=對面、那一頭|先=前方；先|奥=深處|底=底部|果て=盡頭|片方=其中一半、單邊|半分=一半|空=天空|雲=雲|雨=雨|雪=雪|風=風|虹=彩虹|星=星星|月=月亮|太陽=太陽|日差し=陽光|光=光|影=影子|陰り=陰影|闇=黑暗|暗闇=黑暗、漆黑|海=海|波=波浪|川=河|山=山|森=森林|木=樹|並木=行道樹|木陰=樹蔭|葉=葉子|青葉=嫩綠的葉子|花=花|花びら=花瓣|桜=櫻花|種=種子|果実=果實|実=果實|草=草|土=泥土|石=石頭|砂=沙|水=水|火=火|炎=火焰|花火=煙火|鳥=鳥|猫=貓|犬=狗|虫=蟲|蝶=蝴蝶|羽=羽毛、翅膀|翼=翅膀|街=街、城鎮|町=城鎮|道=路|帰り道=回家的路|坂=坡道|駅=車站|電車=電車|部屋=房間|家=家|窓=窗戶|ドア=門|扉=門|鍵=鑰匙|椅子=椅子|ベッド=床|本=書|手紙=信|写真=照片|電話=電話|傘=雨傘|ぼうし=帽子|帽子=帽子|靴=鞋子|服=衣服|指輪=戒指|時計=時鐘、手錶|色=顏色|形=形狀|輪郭=輪廓|埃=灰塵|物=東西|もの=東西、事物|こと=事情|事=事情|の=～的（東西、事）|ん=～的（の 的口語）|よう=像～一樣、樣子|みたい=好像、像～一樣|様=樣子；～大人|ため=為了|まま=保持～的樣子|はず=應該|わけ=理由、道理|遊び=遊戲、玩耍|歩み=步伐|声援=加油聲|レモン=檸檬|パプリカ=彩椒（甜椒）|ハレルヤ=哈利路亞（讚美歡呼）|キス=吻|メロディー=旋律|ダンス=舞蹈|ヒーロー=英雄|もう=已經；再也（不）|まだ=還、仍然|また=又、再|ずっと=一直|いつも=總是|いつか=總有一天|きっと=一定|たぶん=大概|もし=如果|もっと=更加|とても=非常|すごく=非常|本当に=真的|ほんとうに=真的|本当=真的|ただ=只是|少し=一點點|ちょっと=稍微|たくさん=很多|いっぱい=滿滿的、很多|全然=完全（不）|決して=絕對（不）|今も=現在也|今でも=直到現在|未だに=至今仍然|いまだに=至今仍然|未だ=尚未、仍然|まるで=宛如、簡直像|どれほど=多麼、多少|どれだけ=多麼、多少|どうか=請一定、拜託|どうして=為什麼|やっぱり=果然、還是|やがて=不久、終究|すぐ=馬上|ゆっくり=慢慢地|そっと=輕輕地|ふと=忽然|急に=突然|一緒に=一起|一緒=一起|共に=一同|心から=打從心底|ひとり=一個人|一人=一個人|だけど=可是|でも=可是|だから=所以|けれど=可是|そして=然後|それでも=即使如此|なのに=明明～卻|とまれ=停下、停留|さ=（句尾語氣）；～的程度|さあ=來吧|ねえ=喂、欸|ああ=啊|ほら=你看|ま=嘛、算了|うん=嗯|いいえ=不是');
+const GRM=unpack('でしょ=～對吧、～吧|でしょう=～吧（推測）|だろう=～吧（推測）|なきゃ=不～不行、必須～|なくちゃ=不～不行、必須～|は=（主題）至於～|が=（主語）誰、什麼；但是|を=（受詞）把～|に=在、到、對～|へ=往～|で=在～（做）；用～|と=和；引用「～」|とともに=和～一起|も=也|の=～的|から=從～；因為|まで=到～為止|より=比起～|か=（疑問）嗎；或|や=～和～等等|など=～等等|な=（連接名詞）～的；（句尾）別～、啊|ね=（句尾）對吧、呢|よ=（句尾）喔、啊|わ=（句尾）喔|ぞ=（句尾）喔！|さ=（句尾）啊|て=～然後、～著（連接）|ば=如果～的話|たら=如果～的話、～之後|ても=即使～也|でも=就連～也；即使～|けど=但是|けれど=但是|のに=明明～卻|ので=因為～|し=又～又～|だけ=只有|しか=只（有）～|ばかり=光是、總是|ほど=～的程度、越～|くらい=大約、～的程度|ぐらい=大約、～的程度|さえ=連～都、只要～|すら=連～都|こそ=正是～|ながら=一邊～一邊～|たり=～啦～啦|って=（口語）說、叫做、所謂的|という=叫做～的|として=作為～|なら=如果是～|なんて=什麼的、居然|とか=～之類的|ずつ=各～、每次～|つつ=一邊～|ものの=雖然～|た=（過去）～了|だ=是|です=是（禮貌）|ます=（禮貌語氣）|ない=不～、沒～|ぬ=不～（文言）|ん=不～|ず=不～、沒～就～|たい=想要～|う=～吧、要～|よう=～吧、要～|らしい=好像、聽說|そう=看起來～|べし=應該～|まい=不會～、不打算～|り=～了（文言）|き=（過去，文言）|じゃ=是（口語）|なり=是（文言）|ごとし=如同～（文言）|みたい=好像～|へん=不～（關西腔）');
+W.forEach(w=>{for(const k of[w[1],w[0]])if(k&&!DIC.has(k))DIC.set(k,w[2])});
+let selL=-1;
+const trLines=()=>(C().tr||'').split('\n').map(x=>x.trim()).filter(x=>x&&!/[\u3041-\u3096\u30a1-\u30fa]/.test(x));
+function trMap(){const z=trLines(),o={};let n=0;if(z.length)(C().lyr||'').split('\n').forEach((l,i)=>{if(l.trim())o[i]=z[n++]||''});return o}
+// split a line into words: {b:dictionary form, y:reading, z:meaning, g:is grammar}
+function explain(l){const out=[],seen=new Set();for(const x of toks(l)){
+  if(x.pos==='記号'||!x.surface_form.trim())continue;const sf=x.surface_form,b=x.basic_form&&x.basic_form!=='*'?x.basic_form:sf,g=x.pos==='助詞'||x.pos==='助動詞';
+  const z=g?(GRM.get(sf)||GRM.get(b)||DIC.get(b)):(DIC.get(b)||DIC.get(sf)||(S.cw||[]).find(c=>c.w[1]===b||c.w[0]===b)?.w[2]);
+  const k=(g?'g':'w')+b;if(seen.has(k))continue;seen.add(k);out.push({b:g?sf:b,sf,y:KJ.test(b)?(OVR[b]||yomi(b)):'',z:z||'',g})}return out}
+const gtr=t=>'https://translate.google.com/?sl=ja&tl=zh-TW&op=translate&text='+encodeURIComponent(t);
+function renderMean(){const e=$('#mean'),L=(C().lyr||'').split('\n');e.hidden=!C().lyr.trim();if(e.hidden)return;
+  const l=(L[selL]||'').trim();if(!l){e.innerHTML='<b>這句是什麼意思？</b><p class="muted" style="margin:4px 0 0">播放歌曲，或點下面任何一句歌詞，這裡就會列出那句每個字的中文。想慢慢看就按暫停。</p>';return}
+  const z=trMap()[selL],head=`<div class="ml">${fu(l)}</div><div class="mz">${z?esc(z):`<a href="${gtr(l)}" target="_blank" rel="noopener">看整句翻譯（開啟 Google 翻譯）</a>`}</div>`;
+  if(!TK){e.innerHTML=head+`<p class="muted" style="margin:0">${fuErr?'字典載入失敗，請按右上角的「漢字讀音」重試。':'字典載入中…'}</p>`;if(!fuErr)loadTK();return}
+  const have=new Set(WL().flatMap(({w})=>[w[0],w[1]]).filter(Boolean));
+  e.innerHTML=head+'<div class="ws">'+explain(l).map(w=>`<div class="wd${w.g?' gm':''}"><button data-say="${esc(w.b)}" title="聽發音"><b>${esc(w.b)}</b>${w.y&&w.y!==w.b?`<span class="y">${esc(w.y)}</span>`:''}<span class="z">${w.z?esc(w.z):'（字典裡還沒有）'}</span></button>${w.g?'':w.z?`<button class="ad" data-add="${esc(w.b)}" data-y="${esc(w.y||w.b)}" data-z="${esc(w.z)}" aria-label="${have.has(w.b)?'已在單字卡':'加入單字卡'}" title="${have.has(w.b)?'已在單字卡':'加入單字卡'}"${have.has(w.b)?' disabled':''}>${have.has(w.b)?'✓':'＋'}</button>`:`<a class="ad" style="display:grid;place-items:center;padding:0 10px;font-size:15px" href="${gtr(w.b)}" target="_blank" rel="noopener">查</a>`}</div>`).join('')+'</div>'}
+function trStatus(){const z=trLines().length,n=(C().lyr||'').split('\n').filter(l=>l.trim()).length;$('#trst').textContent=!z?'':z===n?`日文和中文都是 ${n} 句，對上了。`:`日文有 ${n} 句，中文有 ${z} 句，數量不同，所以後面的中文可能會錯位。請刪掉歌名之類多餘的行，或補上缺的。`}
+$('#mean').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.say){if(P.on())P.pause();say(b.dataset.say);return}
+  if(b.dataset.add){const a=b.dataset.add,y=b.dataset.y;S.cw.push({id:'c'+Date.now(),w:[y,y!==a?a:'',b.dataset.z,'m']});save();renderMean()}});
+$('#tr').addEventListener('input',()=>{C().tr=$('#tr').value;C().u=Date.now();save();renderLyr()});
+function hl(){if(act>=0)selL=act;renderMean();$$('#lout p').forEach(p=>p.classList.toggle('on',+p.dataset.l===act));renderAdj()}
 const nextLine=()=>{const L=(C().lyr||'').split('\n'),m=marked();let i=(m.length?m[m.length-1]:-1)+1;while(i<L.length&&!L[i].trim())i++;return i<L.length?i:-1};
 function renderAdj(){const on=act>=0&&C().ts[act]!=null,any=marked().length>0;$('#adj').hidden=!any;if(!any)return;
   $('#adjl').textContent=on?`微調時間（目前這句 ${C().ts[act].toFixed(1)} 秒）`:'微調時間（點一行歌詞，就能單獨調那一句）';$$('#adj [data-j="l"]').forEach(b=>b.disabled=!on)}
@@ -699,8 +731,8 @@ const SMALL='ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ';
 const isK=c=>/[\u3041-\u3096\u30a1-\u30f6]/.test(c)&&!SMALL.includes(c);
 const known=c=>{const n=c.charCodeAt(0),k=n>=0x30a1?'k':'h',h=k==='k'?String.fromCharCode(n-0x60):c,t=S.st[k+':'+h];return!!t&&t.c>=2&&t.c>t.w};
 function renderLyr(){
-  const L=(C().lyr||'').split('\n');let n=0,k=0;const col=str=>[...str].map(c=>{if(!isK(c))return esc(c);n++;const y=known(c);if(y)k++;return`<span class="${y?'kn':'uk'}">${c}</span>`}).join('');
-  $('#lout').innerHTML=C().lyr.trim()?L.map((l,i)=>`<p data-l="${i}">${C().ts[i]!=null?`<i class="tm">${fmt(C().ts[i])}</i>`:''}${fu(l,col)||'&nbsp;'}</p>`).join(''):'';
+  const L=(C().lyr||'').split('\n');let n=0,k=0;const zh=trMap();trStatus();const col=str=>[...str].map(c=>{if(!isK(c))return esc(c);n++;const y=known(c);if(y)k++;return`<span class="${y?'kn':'uk'}">${c}</span>`}).join('');
+  $('#lout').innerHTML=C().lyr.trim()?L.map((l,i)=>`<p data-l="${i}">${C().ts[i]!=null?`<i class="tm">${fmt(C().ts[i])}</i>`:''}${fu(l,col)||'&nbsp;'}${zh[i]?`<span class="lz">${esc(zh[i])}</span>`:''}</p>`).join(''):'';
   hl();renderMark();
   $('#lstat').textContent=n?`這段歌詞有 ${n} 個假名，你已經認得 ${k} 個（${Math.round(k/n*100)}%）。${k/n<.5?'先去「假名測驗」多練幾輪，這個比例會一直往上升。':'很棒，可以試著跟著念念看。'}`:'';
 }
@@ -758,10 +790,10 @@ let clrArm=0;
 $('#clr').addEventListener('click',()=>{if(!clrArm){$('#clr').textContent='確定清掉全部時間？';clrArm=setTimeout(()=>{clrArm=0;$('#clr').textContent='全部重新標'},4000);return}
   clearTimeout(clrArm);clrArm=0;$('#clr').textContent='全部重新標';if(P.has())P.seek(0);C().ts={};C().u=Date.now();loopL=-1;act=-1;loopBtn();save();renderLyr()});
 $('#spd').addEventListener('click',e=>{const x=e.target.closest('button')?.dataset.x;if(!x)return;S.spd=x;if(P.has())P.rate(+x);save();$$('#spd button').forEach(b=>b.classList.toggle('on',b.dataset.x===x))});
-$('#lout').addEventListener('click',e=>{const p=e.target.closest('p[data-l]');if(!p||String(getSelection()).trim())return;const i=+p.dataset.l;
-  if(P.has()&&C().ts[i]!=null){if(loopL>=0)loopL=i;P.seek(C().ts[i]);P.play();act=i;hl()}else say(C().lyr.split('\n')[i])});
-function renderLib(){const c=C();$('#sel').innerHTML=S.lib.map((x,i)=>`<option value="${esc(x.id)}">${esc((x.name||'未命名歌曲 '+(i+1))+((x.lyr||'').trim()?'（'+x.lyr.split('\n').filter(l=>l.trim()).length+' 行）':'（還沒有歌詞）'))}</option>`).join('');$('#sel').value=c.id;$('#sn').value=c.name;$('#yu').value=c.url;$('#lyr').value=c.lyr;$('#led').open=!c.lyr.trim()}
-function switchTo(id){S.cur=id;act=-1;loopL=-1;loopBtn();save();renderLib();renderLyr();if(C().url)loadYT(C().url);else if(src==='yt'){yt?.stopVideo?.();msg('')}}
+$('#lout').addEventListener('click',e=>{const p=e.target.closest('p[data-l]');if(!p||String(getSelection()).trim())return;const i=+p.dataset.l;selL=i;
+  if(P.has()&&C().ts[i]!=null){if(loopL>=0)loopL=i;P.seek(C().ts[i]);P.play();act=i;hl()}else{act=-1;hl();say(C().lyr.split('\n')[i])}});
+function renderLib(){const c=C();$('#sel').innerHTML=S.lib.map((x,i)=>`<option value="${esc(x.id)}">${esc((x.name||'未命名歌曲 '+(i+1))+((x.lyr||'').trim()?'（'+x.lyr.split('\n').filter(l=>l.trim()).length+' 行）':'（還沒有歌詞）'))}</option>`).join('');$('#sel').value=c.id;$('#sn').value=c.name;$('#yu').value=c.url;$('#lyr').value=c.lyr;$('#tr').value=c.tr||'';$('#led').open=!c.lyr.trim()}
+function switchTo(id){S.cur=id;act=-1;selL=-1;loopL=-1;loopBtn();save();renderLib();renderLyr();if(C().url)loadYT(C().url);else if(src==='yt'){yt?.stopVideo?.();msg('')}}
 $('#sel').addEventListener('change',e=>switchTo(e.target.value));
 $('#snew').addEventListener('click',()=>{const c={id:'s'+Date.now(),name:'',url:'',lyr:'',ts:{},u:Date.now()};S.lib.push(c);switchTo(c.id);$('#sn').focus()});
 $('#sdel').addEventListener('click',()=>{if(!delArm){delArm=true;$('#sdel').textContent='確定刪除？';setTimeout(()=>{delArm=false;$('#sdel').textContent='刪除'},4000);return}
